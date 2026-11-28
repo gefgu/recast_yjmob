@@ -14,6 +14,11 @@ Only stops count as places: a visit must last at least MIN_DWELL_MIN (two
 consecutive bins), flagged with fastmob's create_activity_flag. Without this,
 every cell crossed on the way somewhere becomes a node and most days exceed the
 kernel's six-node limit (reported as the "all_cells" subset).
+
+Shares are over ALL observed user-days. Days without a motif are kept as
+NO_STOP / NO_HOME_STOP; shares conditional on having a motif are labelled so.
+Only about half of friend co-presence falls at a place that is a motif node,
+because the other half is at cells visited for under an hour.
 """
 
 from __future__ import annotations
@@ -31,6 +36,7 @@ import fm
 CHUNK_USERS = 20_000
 WELL_OBSERVED_BINS = 24
 MIN_DWELL_MIN = 60
+NO_STOP, NO_HOME_STOP = -2, -3  # user-days without a motif
 ROLES = ["home", "work", "other"]
 TIES = ["none", "friend", "bridge", "acquaintance"]
 HOUR_BANDS = ["night_00_06", "morning_06_11", "midday_11_17", "evening_17_24"]
@@ -139,6 +145,14 @@ def canonical(n: int, edges: list[tuple[int, int]], attrs: tuple):
     return (n << 36) | best[1], best[2], best[3]
 
 
+def describe_motif(motif_id: int) -> str:
+    if motif_id == NO_STOP:
+        return "no stop observed that day"
+    if motif_id == NO_HOME_STOP:
+        return "no motif: no stop at home in the whole period"
+    return edge_text(motif_id) if motif_id >= 0 else "more than 6 places"
+
+
 def edge_text(motif_id: int) -> str:
     n = motif_id >> 36
     return ";".join(f"{i}>{j}" for i in range(n) for j in range(n) if motif_id >> (n * n - 1 - (i * n + j)) & 1)
@@ -241,6 +255,7 @@ def main() -> None:
             days, timing = annotate(visits, pings, meetings.filter(in_chunk), home, places, cache)
             check = library.join(days.select("uid", "d", "motif_id", "labels", "n"), on=KEY, how="full", suffix="_rebuilt")
             assert check.filter(pl.col("motif_id").ne_missing(pl.col("motif_id_rebuilt"))).height == 0, "motif_id mismatch with fastmob"
+            stop_days = visits.select(KEY).unique().with_columns(has_stop=pl.lit(True))
             observed = pings.group_by(KEY).agg(bins=pl.len())
             friend_day = (
                 meetings.filter(in_chunk).group_by(KEY).agg(
@@ -248,8 +263,14 @@ def main() -> None:
                 )
             )
             all_days.append(
-                days.join(observed, on=KEY, how="left").join(friend_day, on=KEY, how="left")
-                .with_columns(pl.col("met_friend", "met_bridge").fill_null(False))
+                observed.join(days, on=KEY, how="left").join(stop_days, on=KEY, how="left").join(friend_day, on=KEY, how="left")
+                .with_columns(
+                    pl.col("met_friend", "met_bridge").fill_null(False),
+                    motif_id=pl.coalesce(
+                        "motif_id", pl.when(pl.col("has_stop")).then(NO_HOME_STOP).otherwise(NO_STOP).cast(pl.Int64)
+                    ),
+                )
+                .sort(KEY)
             )
             all_timing.append(timing)
             # how much of the co-presence with friends happens at a place that is a motif node
@@ -267,7 +288,7 @@ def main() -> None:
         counts = pl.read_parquet(C.WORK / "user_class_counts.parquet").select("uid", has_friend=pl.col("Friends") > 0)
         days = days.join(counts, on="uid", how="left")
 
-        # Plain motifs, with fastmob's motif_distribution, over several subsets.
+        # Plain motifs, with fastmob's motif_distribution, over several subsets of all observed user-days.
         subsets = {
             "all": pl.lit(True),
             "well_observed": pl.col("well_observed"),
@@ -293,15 +314,25 @@ def main() -> None:
             .join(raw.group_by("motif_id").agg(users=pl.col("uid").n_unique()), on="motif_id")
             .with_columns(subset=pl.lit("all_cells_no_dwell_filter"))
         )
-        dist = pl.concat(tables).filter(pl.col("users") >= C.MIN_CELL_USERS)
-        dist = dist.with_columns(
+        dist = pl.concat(tables, how="diagonal")
+        # percentage is of all rows of the subset; the second column conditions on having a motif
+        with_motif = dist.filter(pl.col("motif_id") >= -1).group_by("subset").agg(motif_days=pl.col("count").sum())
+        dist = dist.join(with_motif, on="subset", how="left").with_columns(
+            percentage_of_user_days_with_a_motif=pl.when(pl.col("motif_id") >= -1).then(pl.col("count") * 100 / pl.col("motif_days")),
+        )
+        dist = dist.filter(pl.col("users") >= C.MIN_CELL_USERS).with_columns(
             nodes=pl.when(pl.col("motif_id") >= 0).then(pl.col("motif_id") // 2**36),
-            edges=pl.col("motif_id").map_elements(lambda m: edge_text(m) if m >= 0 else "more than 6 places", return_dtype=pl.String),
+            edges=pl.col("motif_id").map_elements(describe_motif, return_dtype=pl.String),
         ).sort(["subset", "count", "motif_id"], descending=[False, True, False])
-        C.write_csv(dist.select("subset", "motif_id", "nodes", "edges", "count", "percentage", "users"), "motif_distribution.csv")
+        C.write_csv(
+            dist.select("subset", "motif_id", "nodes", "edges", "count",
+                        pl.col("percentage").alias("percentage_of_all_observed_user_days"),
+                        "percentage_of_user_days_with_a_motif", "users"),
+            "motif_distribution.csv",
+        )
 
         # Annotated patterns.
-        small = days.filter(pl.col("motif_id") >= 0)
+        small = days.filter(pl.col("motif_id") >= 0)  # NB: -1 (> 6 places) has no pattern
         pattern = (
             small.group_by("motif_id", "labels")
             .agg(user_days=pl.len(), users=pl.col("uid").n_unique(),
@@ -309,6 +340,7 @@ def main() -> None:
             .sort(["user_days", "motif_id", "labels"], descending=[True, False, False])
         )
         total = days.height
+        total_with_motif = days.filter(pl.col("motif_id") >= -1).height
         published = pattern.filter(pl.col("users") >= C.MIN_CELL_USERS).with_row_index("pattern_id", offset=1)
         decode = lambda text, f: "|".join(f(int(x)) for x in text.split("."))
         published = published.with_columns(
@@ -316,13 +348,15 @@ def main() -> None:
             edges=pl.col("motif_id").map_elements(edge_text, return_dtype=pl.String),
             node_roles=pl.col("labels").map_elements(lambda s: decode(s, lambda a: ROLES[a // 4]), return_dtype=pl.String),
             node_ties=pl.col("labels").map_elements(lambda s: decode(s, lambda a: TIES[a % 4]), return_dtype=pl.String),
-            share_of_all_user_days=pl.col("user_days") / total,
+            share_of_all_observed_user_days=pl.col("user_days") / total,
+            share_of_user_days_with_a_motif=pl.col("user_days") / total_with_motif,
             working_day_fraction=pl.col("working_day_user_days") / pl.col("user_days"),
             well_observed_fraction=pl.col("well_observed_user_days") / pl.col("user_days"),
         )
         C.write_csv(
             published.select("pattern_id", "motif_id", "nodes", "edges", "node_roles", "node_ties", "user_days", "users",
-                             "share_of_all_user_days", "working_day_fraction", "well_observed_fraction"),
+                             "share_of_all_observed_user_days", "share_of_user_days_with_a_motif",
+                             "working_day_fraction", "well_observed_fraction"),
             "motif_social_patterns.csv",
         )
         timing = (
@@ -346,7 +380,7 @@ def main() -> None:
         with_tie = published.filter(pl.col("node_ties").str.contains("friend")).head(6)
         C.write_csv(
             with_tie.select("pattern_id", "motif_id", "nodes", "edges", "node_roles", "node_ties", "user_days", "users",
-                            "share_of_all_user_days"),
+                            "share_of_all_observed_user_days", "share_of_user_days_with_a_motif"),
             "motif_examples.csv",
         )
 
@@ -354,32 +388,41 @@ def main() -> None:
             return float(frame.select(condition.mean()).item()) if frame.height else None
 
         def plain(frame):
-            return {
-                "user_days": frame.height,
-                "share_more_than_6_places": share(frame, pl.col("motif_id") == -1),
-                "share_home_only": share(frame, (pl.col("motif_id") >= 0) & (pl.col("n") == 1)),
-                "share_two_places": share(frame, pl.col("n") == 2),
-                "share_three_places": share(frame, pl.col("n") == 3),
-                "mean_places": float(frame["n"].mean()) if frame.height else None,
-            }
+            motif = frame.filter(pl.col("motif_id") >= -1)
+            out = {"all_observed_user_days": frame.height, "user_days_with_a_motif": motif.height}
+            for label, base in (("of_all_observed_user_days", frame), ("of_user_days_with_a_motif", motif)):
+                out[label] = {
+                    "share_no_stop_observed": share(base, pl.col("motif_id") == NO_STOP),
+                    "share_no_home_stop_in_period": share(base, pl.col("motif_id") == NO_HOME_STOP),
+                    "share_more_than_6_places": share(base, pl.col("motif_id") == -1),
+                    "share_home_only": share(base, (pl.col("motif_id") >= 0) & (pl.col("n") == 1)),
+                    "share_two_places": share(base, (pl.col("motif_id") >= 0) & (pl.col("n") == 2)),
+                    "share_three_places": share(base, (pl.col("motif_id") >= 0) & (pl.col("n") == 3)),
+                }
+            return out
 
+        with_motif_days = days.filter(pl.col("motif_id") >= -1)
+        has_friends = days.filter(pl.col("has_friend"))
         C.update_numbers(
             "motifs",
             {
-                "users_without_home_cell": int(places["uid"].n_unique() - home.height),
-                "users_excluded_no_home_stop": int(places["uid"].n_unique() - days["uid"].n_unique()),
+                "p_rnd": C.P_RND,
+                "users_without_home_cell": C.censor(places["uid"].n_unique() - home.height),
+                "users_without_any_motif": C.censor(places["uid"].n_unique() - with_motif_days["uid"].n_unique()),
                 "rebuilt_motif_ids_match_fastmob": True,
                 "min_dwell_minutes": MIN_DWELL_MIN,
-                "user_days_with_a_stop": days.height,
+                "all_observed_user_days": total,
+                "user_days_with_a_motif": total_with_motif,
                 "all_cells_user_days": raw.height,
                 "all_cells_share_more_than_6_places": float((raw["motif_id"] == -1).mean()),
                 "friend_copresence_share_at_motif_nodes": coverage["friend_person_bins_at_a_node"] / coverage["friend_person_bins"],
                 "subsets": {name: plain(days.filter(c)) for name, c in subsets.items()},
-                "share_user_days_meeting_a_friend": share(days, pl.col("met_friend")),
-                "share_user_days_meeting_a_friend_among_users_with_friends": share(days.filter(pl.col("has_friend")), pl.col("met_friend")),
-                "share_user_days_meeting_a_bridge": share(days, pl.col("met_bridge")),
+                "share_of_all_observed_user_days_meeting_a_friend": share(days, pl.col("met_friend")),
+                "share_of_all_observed_user_days_meeting_a_friend_among_users_with_friends": share(has_friends, pl.col("met_friend")),
+                "share_of_all_observed_user_days_meeting_a_bridge": share(days, pl.col("met_bridge")),
+                "share_of_user_days_with_a_motif_meeting_a_friend": share(with_motif_days, pl.col("met_friend")),
                 "annotated_patterns_published": published.height,
-                "share_user_days_in_withheld_rare_patterns": float(
+                "share_of_all_observed_user_days_in_withheld_rare_patterns": float(
                     pattern.filter(pl.col("users") < C.MIN_CELL_USERS)["user_days"].sum() / total
                 ),
             },

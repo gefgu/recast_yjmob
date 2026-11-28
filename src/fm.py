@@ -17,9 +17,21 @@ def global_locations() -> Locations:
     return Locations(cells(), scope="global", scheme="external")
 
 
-def merged_staypoints() -> Staypoints:
-    """Merged stays. No coordinates: places come from the Locations catalogue."""
+def merged_staypoints(real_days: bool = False) -> Staypoints:
+    """Merged stays. No coordinates: places come from the Locations catalogue.
+
+    Stored times skip the excluded days (for RECAST). ``real_days`` puts later
+    stays back on their own day, for anything that looks at weekdays.
+    """
     stays = pl.read_parquet(C.WORK / "stays.parquet", columns=["uid", "location_id", "started_at", "finished_at"])
+    if real_days:
+        origin = pl.lit(C.EPOCH).str.to_datetime(time_unit="us")
+        for day in sorted(C.EXCLUDED_DAYS):
+            late = pl.col("started_at") >= origin + pl.duration(days=day)
+            stays = stays.with_columns(
+                pl.when(late).then(pl.col(name) + pl.duration(days=1)).otherwise(pl.col(name)).alias(name)
+                for name in ("started_at", "finished_at")
+            )
     return Staypoints(stays, uid_col="uid")
 
 
@@ -41,6 +53,7 @@ def bin_staypoints() -> Staypoints:
 
 def user_locations() -> Locations:
     """One row per (uid, cell) the user was seen in; location_id is the global cell id."""
-    pairs = pl.read_parquet(C.WORK / "stays.parquet", columns=["uid", "location_id"]).unique().sort("uid", "location_id")
+    # from pings, not stays: the robustness run drops contact stays, but every visited cell stays a place
+    pairs = pl.read_parquet(C.WORK / "pings.parquet", columns=["uid", "location_id"]).unique().sort("uid", "location_id")
     table = pairs.join(cells(), on="location_id", how="left", maintain_order="left")
     return Locations(table, uid_col="uid", scope="user", scheme="external")

@@ -18,7 +18,7 @@ def sp(rows, **extra):
 
 def user_catalogue(pairs, purpose=None):
     data = {"uid": [u for u, _ in pairs], "location_id": [c for _, c in pairs],
-            "center_lat": [35.0] * len(pairs), "center_lng": [137.0] * len(pairs)}
+            "center_lat": [10.0] * len(pairs), "center_lng": [20.0] * len(pairs)}
     if purpose:
         data["purpose"] = purpose
     return Locations(pl.DataFrame(data), uid_col="uid", scope="user", scheme="external")
@@ -34,7 +34,7 @@ try:
     recast_from_staypoints(stays, user_catalogue([(0, 7)]))
 except ValueError as e:
     print("recast with user-scoped Locations:", e)
-glob = Locations(pl.DataFrame({"location_id": [7], "center_lat": [35.0], "center_lng": [137.0]}), scope="global")
+glob = Locations(pl.DataFrame({"location_id": [7], "center_lat": [10.0], "center_lng": [20.0]}), scope="global")
 try:
     glob.identify(stays)
 except ValueError as e:
@@ -46,10 +46,10 @@ print(user_catalogue([(0, 1), (0, 2)]).identify(sp(rows)).df.select("location_id
 
 print("--- RECAST days are UTC days, also for timezone-aware timestamps")
 pair = pl.DataFrame({"uid": [0, 1], "location_id": [7, 7],
-                     "started_at": [h(8)] * 2, "finished_at": [h(10)] * 2})
+                     "started_at": [h(4)] * 2, "finished_at": [h(6)] * 2})
 for label, table in [
-    ("naive local 08:00-10:00", pair),
-    ("same clock, tz=Asia/Tokyo", pair.with_columns(pl.col("started_at", "finished_at").dt.replace_time_zone("Asia/Tokyo"))),
+    ("naive local 04:00-06:00", pair),
+    ("same clock, tz=Etc/GMT-5 (UTC+5)", pair.with_columns(pl.col("started_at", "finished_at").dt.replace_time_zone("Etc/GMT-5"))),
 ]:
     graph = temporal_graph_from_staypoints(Staypoints(table, uid_col="uid"), glob)
     print(label, "-> time steps:", graph.time_steps, "daily edges:", len(graph.edge_from))

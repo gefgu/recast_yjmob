@@ -30,7 +30,7 @@ pieces = (
 )
 catalogue = Locations(
     pl.DataFrame({"uid": [0, 0, 0], "location_id": [home, office, gym],
-                  "center_lat": [35.0, 35.01, 35.02], "center_lng": [137.0] * 3}),
+                  "center_lat": [10.0, 10.01, 10.02], "center_lng": [20.0] * 3}),
     uid_col="uid", scope="user", scheme="external",
 )
 for name, table in [("merged stays", merged), ("30-min pieces", pieces)]:

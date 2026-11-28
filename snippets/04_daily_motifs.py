@@ -21,8 +21,8 @@ stays = pl.DataFrame(
      for d, plan in plans.items() for c, a, b in plan]
 )
 catalogue = Locations(
-    pl.DataFrame({"uid": [0] * 3, "location_id": [home, office, cafe], "center_lat": [35.0] * 3,
-                  "center_lng": [137.0] * 3, "purpose": ["home", "work", "other"]}),
+    pl.DataFrame({"uid": [0] * 3, "location_id": [home, office, cafe], "center_lat": [10.0] * 3,
+                  "center_lng": [20.0] * 3, "purpose": ["home", "work", "other"]}),
     uid_col="uid", scope="user", scheme="external",
 )
 daily = Staypoints(stays, uid_col="uid").generate_daily_motifs(catalogue)

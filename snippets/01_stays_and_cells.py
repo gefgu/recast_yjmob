@@ -20,8 +20,8 @@ stays = pl.DataFrame(
      for u, c, h, n in visits]
 ).sort("uid", "started_at")
 cells = pl.DataFrame({"location_id": [0, 1, 2],
-                      "center_lat": [35.000, 35.005, 35.010],
-                      "center_lng": [137.00, 137.00, 137.00]})
+                      "center_lat": [10.000, 10.005, 10.010],
+                      "center_lng": [20.00, 20.00, 20.00]})
 
 staypoints = Staypoints(stays, uid_col="uid")
 locations = Locations(cells, scope="global", scheme="external")   # your own cells, not H3

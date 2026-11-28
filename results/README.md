@@ -1,104 +1,172 @@
 # results/
 
-Aggregates only. No file has a user identifier, and no row is a trace.
-Rebuild with `YJMOB_PATH=... ./run_all.sh` from the repository root.
+Aggregates only. No file has a user identifier, a coordinate or a calendar date,
+and no row is a trace. Rebuild with `YJMOB_PATH=... FF_ROBUSTNESS=1 ./run_all.sh`
+from the repository root; `src/check_publishable.py` runs at the end.
 
-## Reading the numbers
+## Read this first
 
 - A **meeting** is two users in the same 500 m cell in the same 30-minute bin.
   It is a proxy for co-presence. Nobody observed two people meeting.
-- A **contact** (edge) is a pair with at least one meeting in 75 days.
-- **Friends / Bridges / Acquaintances / Random** are RECAST's labels for contacts
-  (persistence and topological overlap above or below the random-null
-  thresholds). They are not surveyed friendships. A "Friend" can be a regular
-  co-worker or neighbour who is never spoken to.
-- **home / work / other** are fastmob's heuristic labels of a user's cells.
-  "work" means the most-occupied weekday 08:00-18:00 cell that is not home, so
-  students and people without a job also get one.
-- **meeting days** = distinct days with a meeting (= persistence x 75).
-  **meeting hours** = shared half hours x 0.5.
-- **pair_bins** counts one per pair per shared half hour. **person_bins** counts
-  one per participant, so each meeting is seen from both sides.
-- **t** is the half-hour slot 0-47 in local clock time; **d** the day index 0-74.
-- **working_day** is derived from the data (share of the day's pings in
-  07:00-09:00 above 0.11), not from a calendar.
-- Privacy: map cells seen by fewer than 10 users are withheld; motif rows
-  describing fewer than 10 users are withheld.
+- A **contact** (edge, pair) is two users with at least one meeting in the
+  period. 74 days are analysed: day 27 is excluded, as the dataset descriptor
+  advises.
+- **Friends / Bridges / Acquaintances / Random** are RECAST's labels
+  (persistence and topological overlap above or below thresholds from a random
+  null). They are not surveyed friendships.
+- **home / work / other** are heuristic labels of a user's cells. **work is the
+  most frequent weekday daytime (08:00-18:00) cell other than home. It is not a
+  verified workplace**: students, retired people and shoppers get one too.
+- **Lead with distributions, not means.** Partner counts have a very heavy tail:
+  many users have none and a few have hundreds or thousands.
+- **Every partner count depends on `p_rnd`** (main value 0.001). Quote it with
+  the 0.01 and 0.0001 values: `numbers.json` `recast.partners_per_user.<class>.by_p_rnd`,
+  also under `meetings.by_class.<class>.partner_counts_by_p_rnd`, and
+  `recast_sensitivity.csv`. All context, routine and motif results use 0.001 only.
+
+## Units
+
+- **person half hours** (primary): one per user and half hour with at least one
+  partner of the class, however many partners are there. In context tables a
+  person half hour with several partners is split between their contexts, so it
+  still counts once (hence fractions).
+- **pair half hours**: one per pair per shared half hour; **sides** count both
+  members. This grows with the square of the crowd, so busy cells dominate it.
+  It is kept for comparison and always named.
+- **meeting days** = distinct days with a meeting (= persistence x 74).
+  **meeting hours** = shared half hours x 0.5. Both are per pair.
+- **Baselines** are all observed half hours of the users who have at least one
+  partner of that class. Compare with the baseline before saying that meetings
+  concentrate somewhere.
+- **t** is the half-hour slot 0-47; **d** the day index 0-74 (27 absent);
+  **x, y** the dataset's grid indices 1-200. **working_day** is derived from the
+  data (share of the day's pings in slots 14-17 above 0.11), not from a calendar.
+
+## Limitations to carry into any text
+
+- The random null (T-RND) keeps each user's daily degree and nothing else. It
+  has **no geography**: any two users are as likely to be paired as two who live
+  and move in the same area. Spatial structure alone can therefore look
+  significant.
+- Contacts and the `Friends` class concentrate in very crowded cells; see
+  `meetings.by_class.<class>.crowding` and `robustness/`.
+- "Same cell" is noisy: `places.night_pings_relative_to_home_cell`.
+- Partner counts grow with the number of users in the sample.
+- The dataset descriptor says the data is intended as a mobility-prediction
+  benchmark; see `docs/data_provenance.md` before publishing.
+
+## Publication rule (fewer than 10 users)
+
+- Tables with a `users` column: rows with fewer than 10 distinct users are
+  dropped or merged. `users` is exact.
+- Tables that count pairs: rows have at least 37 pairs (9 users can form only
+  36), by merging neighbouring values or dropping the row. Distinct users are
+  not listed there.
+- Partner histograms have an open top bin and no table or number reports a
+  per-user maximum.
+- Counts of users between 1 and 9 in `numbers.json` read `"<10"`.
+- **Not checkable this way:** shares, quantiles and means in `numbers.json`
+  (each is over large groups but no per-value user count is kept); the null
+  columns (random graphs, not people); `daily_graph_stats.csv`,
+  `cumulative_graph_stats.csv` and `ccdf_overlap.csv` summaries over all users
+  or all pairs (the overlap CCDF is blanked where fewer than 37 pairs remain);
+  differencing between tables, or between headline and robustness, was not
+  analysed.
 
 ## numbers.json
 
-Headline values, one section per stage.
-
 | section | content |
 |---|---|
-| `dataset` | pings, users, days, occupied cells, merged stays, median observed bins per user-day, working-day detection |
-| `places` | users with a home / work cell, label support, share of observed time per label, agreement with merged-stay input, how often night pings are in or next to the home cell |
-| `recast` | thresholds, edge counts, per-user partner statistics by class (including zeros), per-class meeting days and overlap, observed vs random aggregate and daily graph statistics |
-| `meetings` | per class: meeting days and hours, context shares, routine shares, shares on non-working days, partner counts among users who have any, share of links held by the top 1% of users, crowding and spatial concentration of meetings; the all-observed-time baseline |
-| `motifs` | places per day, motif subsets, share of user-days with a friend meeting, coverage and withheld shares |
+| `dataset` | pings, users, days, excluded days, cells, stays, observed bins per user-day, working-day detection |
+| `places` | users without a home / work cell, label support, share of observed time per label, agreement with merged-stay input, night pings relative to the home cell |
+| `recast` | thresholds, edge counts, partner distributions by class (with `by_p_rnd`), per-class meeting days and overlap, observed vs random graph statistics |
+| `meetings` | per class, person-weighted: context, routine, hour of day, days without work, non-working days, and `baseline_users_with_this_class`; `pair_weighted` and `crowding` sub-sections |
+| `motifs` | shares over all observed user-days (and, labelled, over user-days with a motif), motif subsets, user-days meeting a friend, coverage |
 
-## Dataset
+## Dataset and home / work
 
 | file | columns |
 |---|---|
-| `dataset_cells.csv` (map density) | `lat`, `lon` cell centre; `pings`; `users` distinct users. Cells with fewer than 10 users omitted. Coordinates come from the input file |
+| `dataset_cells.csv` (map density) | `x`, `y` grid indices; `pings`; `users` |
 | `dataset_by_day.csv` | `d`; `pings`; `users`; `morning_share_07_09`; `working_day`; `d_mod_7` |
-| `dataset_by_slot.csv` | `t`; `pings`; `hour` |
-| `dataset_bins_per_user_day.csv` (sparsity) | `bins` observed half hours in a day; `user_days` |
-
-## Home / work
-
-| file | columns |
-|---|---|
-| `places_label_support.csv` | `purpose`; `support_days` nights (home, 22:00-06:00) or weekdays (work, 08:00-18:00) on which the labelled cell was seen; `users` |
-| `purpose_by_slot.csv` | `working_day`; `t`; `purpose`; `pings`; `share` of that slot |
+| `dataset_by_slot.csv` | `t`; `pings`; `users`; `hour` |
+| `dataset_bins_per_user_day.csv` (sparsity) | `bins_low`, `bins_high` observed half hours in a day; `user_days`; `users` |
+| `places_label_support.csv` | `purpose`; `support_days_low`, `support_days_high` nights (home) or weekdays (work) on which the labelled cell was seen; `users` |
+| `purpose_by_slot.csv` | `working_day`; `t`; `purpose`; `pings`; `users`; `share` of that slot |
 
 ## RECAST
 
 | file | columns |
 |---|---|
-| `recast_sensitivity.csv` | one row per `p_rnd` and `class`: `persistence_threshold_days` (a pair is persistent when its meeting days are strictly greater), `overlap_threshold` (strictly greater), `edges`, `edge_share`, `users_with_zero`, `share_with_zero`, `mean_per_user`, `p25`, `median`, `p75`, `p90`, `p99`, `max` partners per user. `p_rnd`=0.001 is the main result |
-| `partners_per_user.csv` (friends per person) | `class`; `partners` number of partners; `users` how many users have that number, 0 included |
-| `ccdf_persistence.csv` (observed vs null) | `meeting_days` x; `persistence` x/75; `observed_edges` with exactly x days; `null_edges_pooled` same over 5 random replicas; `observed_ccdf`, `null_ccdf` = P(days > x) |
-| `ccdf_overlap.csv` | `overlap` x (0 and a log grid); `observed_ccdf`, `null_ccdf` = P(overlap > x) |
-| `persistence_overlap_joint.csv` (2x2 diagram) | `meeting_days`; `overlap_bin_low`, `overlap_bin_high` (log bins, the first starts at 0); `edges` |
-| `daily_graph_stats.csv` (daily graphs) | `series` (`observed`, `random_replica_0`); `d`; `edges`; `nodes_with_edges`; `mean_degree`; `median_degree`; `mean_clustering` over all users |
-| `cumulative_graph_stats.csv` (aggregate graph) | same columns, with `days`: graph of all contacts in the first `days` days |
+| `recast_sensitivity.csv` | per `p_rnd` and `class`: `persistence_threshold_days` and `overlap_threshold` (both strictly greater); `edges`; `edge_share`; `share_users_<band>` partners per user (0, 1-4, ... 500+); `p25`, `median`, `p75`, `p90`, `p99`, `median_among_users_with_at_least_one`, `mean` |
+| `partners_per_user.csv` (friends per person) | `class`; `partners_low`, `partners_high` (empty = open top); `users`, 0 included |
+| `ccdf_persistence.csv` | `meeting_days_low`, `meeting_days_high`; `persistence_high`; `observed_edges`; `null_edges_pooled` (5 replicas); `observed_ccdf`, `null_ccdf` = P(days > `meeting_days_high`) |
+| `ccdf_overlap.csv` | `overlap` x; `observed_ccdf`, `null_ccdf` = P(overlap > x) |
+| `persistence_overlap_joint.csv` (2x2 diagram) | `meeting_days`; `overlap_bin_low`, `overlap_bin_high`; `edges` (cells under 37 pairs dropped; see `pairs_withheld_from_joint_table`) |
+| `daily_graph_stats.csv` | `series` (`observed`, `random_replica_0`); `d`; `edges`; `nodes_with_edges`; `mean_degree`; `median_degree`; `mean_clustering` |
+| `cumulative_graph_stats.csv` | same, with `days`: graph of all contacts in the first `days` analysed days |
 
 ## Meetings and routine
 
+`context` is the unordered pair of the two sides' labels, e.g. `work-other`.
+
 | file | columns |
 |---|---|
-| `meetings_by_hour_context.csv` | `class`; `context` unordered pair of the two sides' labels (e.g. `work-other`); `working_day`; `t`; `hour`; `pair_bins` |
-| `meeting_days_by_context.csv` | `class`; `context`; `working_day`; `pair_days` (a pair-day counts once in each context it showed, so rows can add to more than the pair-days) |
-| `pair_dominant_context.csv` | `class`; `dominant_context` with most shared half hours; `tied` (ties go to the first of home-home, home-work, home-other, work-work, work-other, other-other); `pairs` |
-| `meeting_days_distribution.csv` | `class`; `meeting_days`; `pairs` |
-| `meeting_hours_distribution.csv` | `class`; `meeting_hours`; `pairs` |
-| `meetings_by_cell_occupancy.csv` | `class`; `people_in_cell` observed users in that cell and half hour (both members included); `pair_bins` |
-| `meetings_by_routine.csv` | `class` (or `All observed time (baseline)`: every observed half hour of every user); `routine`; `work_observed` (that user-day had a work-cell bin); `working_day`; `t`; `person_bins` |
+| `meetings_by_hour_context.csv` | `class`; `context`; `working_day`; `t`; `hour`; `person_half_hours`; `pair_half_hours`; `users` |
+| `meetings_by_routine.csv` | `class` (a class, `baseline: users with <class>`, or `baseline: all users`); `routine`; `work_observed`; `working_day`; `t`; `hour`; `person_half_hours`; `pair_half_hour_sides` (empty for baselines); `users` |
+| `meetings_by_cell_occupancy.csv` | `class`; `people_in_cell` observed users in the cell that half hour; `person_half_hours`; `pair_half_hours`; `users` |
+| `meeting_days_by_context.csv` | `class`; `context`; `working_day`; `pair_days` (a pair-day counts once in each context it showed); `users` |
+| `meeting_days_distribution.csv` | `class`; `meeting_days_low`, `meeting_days_high`; `pairs` |
+| `meeting_hours_distribution.csv` | `class`; `meeting_hours_low`, `meeting_hours_high` (empty = open top); `pairs` |
+| `pair_dominant_context.csv` | `class`; `dominant_context` with most shared half hours; `tied`; `pairs` |
 
-`routine` values, from one person's own observed day: `at_work`, `at_home`,
+`routine` values, from the person's own observed day: `at_work`, `at_home`,
 `elsewhere_before_work`, `elsewhere_between_work`,
-`elsewhere_after_work_before_home` (after the last work bin, no home bin since),
-`elsewhere_after_returning_home`, `elsewhere_no_work_that_day`,
-`elsewhere_user_has_no_work_cell`. "No work that day" means none was observed;
-with sparse data some of those days did include work.
-
-Compare meeting shares with the baseline before saying that meetings
-concentrate somewhere: most patterns partly reflect when people are observed.
+`elsewhere_after_work_before_home`, `elsewhere_after_returning_home`,
+`elsewhere_no_work_that_day`, `elsewhere_user_has_no_work_cell`. "Work" here is
+the heuristic cell above; "no work that day" means none was observed.
 
 ## Motifs
 
-Computed on stops only: visits of at least 60 minutes (two consecutive bins),
-cut at midnight. User-days without any stop are absent.
+A motif uses stops only (visits of at least 60 minutes, cut at midnight).
+Shares are over **all observed user-days**; `motif_id` -2 = no stop observed that
+day, -3 = the user never has a stop at home so fastmob returns nothing,
+-1 = more than 6 places. Columns named `..._with_a_motif` condition on
+`motif_id >= -1`.
+
+**Only about 55% of friend co-presence falls at a place that is a motif node**
+(`motifs.friend_copresence_share_at_motif_nodes`); the rest is at cells visited
+for under an hour. Node annotations also include meetings at that place at any
+time of that day. "No friend at a node" does not mean no friend was met.
 
 | file | columns |
 |---|---|
-| `motif_distribution.csv` | `subset`; `motif_id` (fastmob's id, -1 = more than 6 places); `nodes`; `edges` as `from>to` list, node 0 = home; `count` user-days; `percentage` within the subset; `users`. Subsets: `all`, `well_observed` (24+ bins), `working_day`, `non_working_day`, `friend_met`, `user_has_friend_but_not_met`, `user_has_no_friend`, `well_observed_friend_met`, `well_observed_friend_not_met`, `all_cells_no_dwell_filter` (every visited cell is a node) |
-| `motif_social_patterns.csv` | `pattern_id` (rank by frequency); `motif_id`; `nodes`; `edges`; `node_roles` per node, `\|`-separated, node order as in `edges`; `node_ties` strongest class met at that place that day (`none`, `friend`, `bridge`, `acquaintance`; Random counts as none); `user_days`; `users`; `share_of_all_user_days`; `working_day_fraction`; `well_observed_fraction` |
-| `motif_social_timing.csv` | for the 100 most frequent patterns: `pattern_id`; `canonical_node`; `tie` (`friend`, else `bridge`); `hour_band`; `routine`; `user_days` with such a meeting; `users` (rows with fewer than 10 users omitted) |
-| `motif_examples.csv` | the most frequent patterns with a friend node, for abstract diagrams |
+| `motif_distribution.csv` | `subset`; `motif_id`; `nodes`; `edges` (`from>to`, node 0 = home); `count`; `percentage_of_all_observed_user_days` (of the subset); `percentage_of_user_days_with_a_motif`; `users`. Subsets: `all`, `well_observed` (24+ bins), `working_day`, `non_working_day`, `friend_met`, `user_has_friend_but_not_met`, `user_has_no_friend`, `well_observed_friend_met`, `well_observed_friend_not_met`, `all_cells_no_dwell_filter` (every visited cell is a node; percentages over the user-days fastmob returns) |
+| `motif_social_patterns.csv` | `pattern_id`; `motif_id`; `nodes`; `edges`; `node_roles`; `node_ties` (`none`, `friend`, `bridge`, `acquaintance`; Random counts as none); `user_days`; `users`; `share_of_all_observed_user_days`; `share_of_user_days_with_a_motif`; `working_day_fraction`; `well_observed_fraction` |
+| `motif_social_timing.csv` | 100 most frequent patterns: `pattern_id`; `canonical_node`; `tie`; `hour_band`; `routine`; `user_days`; `users` |
+| `motif_examples.csv` | most frequent patterns with a friend node, for abstract diagrams |
 
-The motif subsets are not matched on how much of the day was observed, and a day
-with more observations has both more places and more chances to meet someone.
-Do not read differences between them as an effect of friends.
+The motif subsets are not matched on how much of the day was observed. Do not
+read differences between them as an effect of friends.
+
+## robustness/: no contacts from crowded cells
+
+Made by `src/robustness.py` (`FF_ROBUSTNESS=1 ./run_all.sh`, or
+`uv run python src/robustness.py` once the headline run has left `work/`).
+
+**Rule.** The cap is the 95th percentile of the number of observed users in "my
+cell, this half hour", over all observed person half hours (`numbers.json`
+`filter`). A (cell, half hour) group above the cap creates no contact for any
+member. RECAST is rerun from scratch with its own null and thresholds. Home/work
+labels, routine categories and motif stops still use all observations. The cap
+counts observed users, so it is a property of this sample, not a real crowd size.
+The percentile was chosen after the headline crowding diagnostics had been seen,
+so it was not blind to them; it was fixed before any filtered result. Only one
+cap was run.
+
+| file | content |
+|---|---|
+| `headline_vs_robustness.csv` | `metric` (path into `numbers.json`); `headline`; `robustness`. The side-by-side table |
+| `crowd_distribution.csv` | `people_in_cell`; `cell_half_hours`, `person_half_hours`, `pair_half_hours` of that size and cumulative shares |
+| `numbers.json` | `filter` plus `recast`, `meetings`, `motifs` as above. No `mean_daily_clustering`. Baselines are restricted to observed time that can create contacts |
+| other CSVs | as the headline files; no clustering column in the graph statistics |

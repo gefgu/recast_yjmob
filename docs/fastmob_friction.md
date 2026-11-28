@@ -22,6 +22,7 @@ sparse data rarely yields long merged stays.
 Suggestion: split each interval at the window boundaries inside the function.
 
 ### 2. Anyone with one weekday daytime visit has a "work" place **[R]**
+"work" is simply the most frequent weekday daytime cell other than home.
 There is no minimum support, so almost every user gets one, including people with
 no job. Also there is no option for holidays, and the weekday test needs real
 dates, which many released datasets hide.
@@ -29,7 +30,7 @@ Suggestion: `min_work_days`, and an explicit working-day column or calendar.
 
 ### 3. RECAST days are UTC days, also for timezone-aware input **[R]**
 Documented in the module docstring, but easy to miss. Naive local timestamps
-give local days. The same clock times tagged `Asia/Tokyo` are cut at 09:00 local:
+give local days. The same clock times tagged as UTC+5 are cut at 05:00 local:
 one meeting becomes two days, which directly inflates persistence.
 `daily_motifs` does the opposite (strips the zone and keeps local clock time),
 so the two disagree on what a day is.
@@ -111,6 +112,3 @@ staypoints. For the random replicas this repo calls the private
 - **17.** `clustering_coefficients` and `topological_overlap` are the slow part
   at this density (mean aggregate degree about 3,500 observed, 5,400 random):
   the diagnostics outside the classifier took about 75 minutes.
-- **18.** Topological overlap here is `|N(i) & N(j)| / |N(i) | N(j)|` with `i` and
-  `j` themselves left inside the union. Negligible at these degrees, but worth
-  checking against the paper's definition for small graphs.

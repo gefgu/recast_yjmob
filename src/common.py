@@ -4,6 +4,9 @@ Environment variables
   YJMOB_PATH   (required for prepare.py) path to yjmob_wgs84_simple.parquet
   FF_WORK      directory for per-user intermediates (default ./work, git-ignored)
   FF_RESULTS   directory for publishable aggregates (default ./results)
+  FF_CROWD_QUANTILE  robustness.py only (default 0.95)
+  FF_MAX_CELL_CROWD  robustness run (set by robustness.py): a cell and half hour
+               with more observed users than this creates no contact
   FF_MAX_USERS pilot only: keep uid < N. Changes the network; never use for results.
 """
 
@@ -22,9 +25,16 @@ WORK = Path(os.environ.get("FF_WORK", ROOT / "work"))
 RESULTS = Path(os.environ.get("FF_RESULTS", ROOT / "results"))
 MAX_USERS = int(os.environ.get("FF_MAX_USERS", "0")) or None
 
+CROWD_CAP = int(os.environ.get("FF_MAX_CELL_CROWD", "0")) or None
+
 BIN_MIN = 30
 BINS_PER_DAY = 48
-EPOCH = "2019-09-15"  # the timestamp of d=0 in the input file
+# Placeholder origin for the datetimes handed to fastmob: d=0 is mapped to an
+# arbitrary Sunday so that d % 7 keeps the weekday cycle seen in the data. It is
+# not the dataset's calendar, which is hidden.
+EPOCH = "2000-01-02"
+# The dataset descriptor advises excluding day 27.
+EXCLUDED_DAYS = (27,)
 
 P_RND = 1e-3
 P_SENSITIVITY = (1e-2, 1e-3, 1e-4)
@@ -32,8 +42,11 @@ REPLICAS = 5
 SEED = 42
 MIN_ENCOUNTER_MIN = 30  # any value in 1..30 is equivalent with 30-min bins
 
-# Publication rule: no aggregate row describing fewer than this many users.
+# Publication rule: no published row or count describing fewer than this many users.
 MIN_CELL_USERS = 10
+# A row that counts pairs: 37 pairs cannot come from 9 users (9 users make 36),
+# so it always involves at least MIN_CELL_USERS of them.
+MIN_PAIRS = 37
 
 CLASS_NAMES = ["Friends", "Bridges", "Acquaintances", "Random"]
 PURPOSES = ["home", "work", "other"]  # codes 0, 1, 2
@@ -50,6 +63,27 @@ def ensure_dirs() -> None:
 
 def write_csv(df: pl.DataFrame, name: str) -> None:
     df.write_csv(RESULTS / name, float_precision=8)
+
+
+def censor(count: int):
+    """A user count as published: exact if 0 or >= MIN_CELL_USERS, else "<10"."""
+    return int(count) if count == 0 or count >= MIN_CELL_USERS else f"<{MIN_CELL_USERS}"
+
+
+def merge_bins(guard, minimum: int) -> list[tuple[int, int]]:
+    """Group consecutive rows (inclusive index ranges) until ``guard`` sums to ``minimum``."""
+    bins, start, total = [], 0, 0
+    for i, value in enumerate(guard):
+        total += int(value)
+        if total >= minimum:
+            bins.append((start, i))
+            start, total = i + 1, 0
+    if start < len(guard):
+        if bins:
+            bins[-1] = (bins[-1][0], len(guard) - 1)
+        else:
+            bins.append((start, len(guard) - 1))
+    return bins
 
 
 def update_numbers(section: str, values: dict) -> None:

@@ -24,7 +24,7 @@ stays = pl.DataFrame(
       "finished_at": day0 + timedelta(days=d, hours=h, minutes=60)}
      for u, c, d, h in rows if rng.random() < 0.7]         # sparse: 30% of visits unseen
 )
-cells = stays.select("location_id").unique().with_columns(center_lat=pl.lit(35.0), center_lng=pl.lit(137.0))
+cells = stays.select("location_id").unique().with_columns(center_lat=pl.lit(10.0), center_lng=pl.lit(20.0))
 
 result = recast_from_staypoints(
     Staypoints(stays, uid_col="uid"),

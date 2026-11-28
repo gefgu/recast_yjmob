@@ -19,7 +19,10 @@ from fastmob.social import (
 import common as C
 import fm
 
-CHECKPOINT_DAYS = (1, 7, 14, 28, 56, 75)
+# Clustering is the slowest diagnostic and the robustness run does not need it.
+CLUSTERING = C.CROWD_CAP is None
+CHECKPOINT_DAYS = (1, 7, 14, 28, 56, 74)
+PARTNER_BANDS = {"0": (0, 0), "1-4": (1, 4), "5-19": (5, 19), "20-99": (20, 99), "100-499": (100, 499), "500+": (500, 10**9)}
 OVERLAP_GRID = np.concatenate(([0.0], np.logspace(-5, 0, 251)))
 
 
@@ -41,6 +44,8 @@ def graph_stats(node_count: int, f: np.ndarray, t: np.ndarray, *, clustering: bo
         "mean_degree": float(2 * f.size / node_count),
         "median_degree": float(np.median(degree)),
     }
+    if 0 < node_count - out["nodes_with_edges"] < C.MIN_CELL_USERS:
+        out["nodes_with_edges"] = None  # would single out a handful of users
     if clustering:
         out["mean_clustering"] = float(clustering_coefficients(NetworkGraph(node_count, f, t)).mean())
     return out
@@ -48,19 +53,20 @@ def graph_stats(node_count: int, f: np.ndarray, t: np.ndarray, *, clustering: bo
 
 def temporal_stats(graph, node_count: int, series: str):
     """Per-day graph statistics and cumulative-graph statistics at checkpoints."""
+    day_of_step = [d for d in range(graph.time_steps + len(C.EXCLUDED_DAYS)) if d not in C.EXCLUDED_DAYS]
     offsets = np.asarray(graph.edge_offsets)
     edge_from = np.asarray(graph.edge_from)
     edge_to = np.asarray(graph.edge_to)
     daily, cumulative = [], []
     for d in range(graph.time_steps):
         lo, hi = offsets[d], offsets[d + 1]
-        daily.append({"series": series, "d": d} | graph_stats(node_count, edge_from[lo:hi], edge_to[lo:hi]))
+        daily.append({"series": series, "d": day_of_step[d]} | graph_stats(node_count, edge_from[lo:hi], edge_to[lo:hi], clustering=CLUSTERING))
     for days in CHECKPOINT_DAYS:
         if days > graph.time_steps:
             continue
         end = int(offsets[days])
         f, t, _ = aggregate(graph.edge_offsets.slice(0, days + 1), graph.edge_from.slice(0, end), graph.edge_to.slice(0, end))
-        cumulative.append({"series": series, "days": days} | graph_stats(node_count, f, t))
+        cumulative.append({"series": series, "days": days} | graph_stats(node_count, f, t, clustering=CLUSTERING))
         del f, t
         gc.collect()
     return daily, cumulative
@@ -86,12 +92,30 @@ def per_user_counts(node_count, f, t, codes) -> np.ndarray:
     return out
 
 
+def describe_partners(col: np.ndarray) -> dict:
+    """Distribution of partners per user, zeros included. No maximum: that is one person."""
+    have = col[col > 0]
+    return {
+        "distribution_share_of_users": {k: float(((col >= lo) & (col <= hi)).mean()) for k, (lo, hi) in PARTNER_BANDS.items()},
+        "users_with_zero": C.censor(int((col == 0).sum())),
+        "share_with_zero": float((col == 0).mean()) if not 0 < (col == 0).sum() < C.MIN_CELL_USERS else None,
+        "users_with_at_least_one": C.censor(have.size),
+        "p25": float(np.quantile(col, 0.25)),
+        "median": float(np.median(col)),
+        "p75": float(np.quantile(col, 0.75)),
+        "p90": float(np.quantile(col, 0.90)),
+        "p99": float(np.quantile(col, 0.99)),
+        "median_among_users_with_at_least_one": float(np.median(have)) if have.size >= C.MIN_CELL_USERS else None,
+        "mean": float(col.mean()),
+    }
+
+
 def main() -> None:
     C.ensure_dirs()
     with C.Stage("fastmob inputs"):
         staypoints = fm.merged_staypoints()
         locations = fm.global_locations()
-        n_users = pl.read_parquet(C.WORK / "stays.parquet", columns=["uid"])["uid"].n_unique()
+        n_users = pl.read_parquet(C.WORK / "pings.parquet", columns=["uid"])["uid"].n_unique()
 
     with C.Stage("recast_from_staypoints"):
         result = recast_from_staypoints(
@@ -170,39 +194,38 @@ def main() -> None:
         assert np.float32(thresholds[C.P_RND][0]) == np.float32(library_thresholds[0]), (thresholds, library_thresholds)
         assert np.float32(thresholds[C.P_RND][1]) == np.float32(library_thresholds[1]), (thresholds, library_thresholds)
 
-        sensitivity, histogram_rows, per_user_summary = [], [], {}
+        sensitivity, histogram_rows = [], []
+        by_p = {name: {} for name in C.CLASS_NAMES}
+        no_tie_by_p = {}
         for p in C.P_SENSITIVITY:
-            p_thr_days, o_thr = thresholds[p][2], thresholds[p][1]
+            days_thr, o_thr = thresholds[p][2], thresholds[p][1]
             codes = class_codes(persistence, overlap, library_thresholds[0] if p == C.P_RND else thresholds[p][0], o_thr)
             if p == C.P_RND:
                 assert np.array_equal(codes, classes)
             counts = per_user_counts(node_count, edge_a, edge_b, codes)
+            no_tie_by_p[str(p)] = C.censor(int(((counts[:, 0] + counts[:, 1]) == 0).sum()))
             for k, name in enumerate(C.CLASS_NAMES):
                 col = counts[:, k]
-                row = {
-                    "p_rnd": p,
-                    "persistence_threshold_days": p_thr_days,
-                    "overlap_threshold": o_thr,
-                    "class": name,
-                    "edges": int((codes == k).sum()),
-                    "edge_share": float((codes == k).mean()),
-                    "users_with_zero": int((col == 0).sum()),
-                    "share_with_zero": float((col == 0).mean()),
-                    "mean_per_user": float(col.mean()),
-                    "p25": float(np.quantile(col, 0.25)),
-                    "median": float(np.median(col)),
-                    "p75": float(np.quantile(col, 0.75)),
-                    "p90": float(np.quantile(col, 0.90)),
-                    "p99": float(np.quantile(col, 0.99)),
-                    "max": int(col.max()),
-                }
+                described = describe_partners(col)
+                edges = int((codes == k).sum())
+                by_p[name][str(p)] = described | {"edges": edges, "edge_share": float((codes == k).mean())}
+                row = {"p_rnd": p, "persistence_threshold_days": days_thr, "overlap_threshold": o_thr,
+                       "class": name, "edges": edges, "edge_share": float((codes == k).mean())}
+                row |= {f"share_users_{band}": v for band, v in described["distribution_share_of_users"].items()}
+                row |= {key: described[key] for key in ("p25", "median", "p75", "p90", "p99", "median_among_users_with_at_least_one", "mean")}
                 sensitivity.append(row)
                 if p == C.P_RND:
-                    per_user_summary[name] = row
                     values, users = np.unique(col, return_counts=True)
-                    histogram_rows += [{"class": name, "partners": int(v), "users": int(u)} for v, u in zip(values, users)]
+                    bins = C.merge_bins(users, C.MIN_CELL_USERS)
+                    for i, (lo, hi) in enumerate(bins):
+                        histogram_rows.append(
+                            {"class": name, "partners_low": int(values[lo]),
+                             # the top bin is left open so the largest user is not shown
+                             "partners_high": None if i == len(bins) - 1 else int(values[hi]),
+                             "users": int(users[lo : hi + 1].sum())}
+                        )
         C.write_csv(pl.DataFrame(sensitivity), "recast_sensitivity.csv")
-        C.write_csv(pl.DataFrame(histogram_rows), "partners_per_user.csv")
+        C.write_csv(pl.DataFrame(histogram_rows, infer_schema_length=None), "partners_per_user.csv")
         counts = per_user_counts(node_count, edge_a, edge_b, classes)
         pl.DataFrame({"uid": np.arange(node_count, dtype=np.uint32)} | {n: counts[:, k] for k, n in enumerate(C.CLASS_NAMES)}).write_parquet(
             C.WORK / "user_class_counts.parquet"
@@ -210,28 +233,27 @@ def main() -> None:
 
         # Persistence: observed vs null, as edges per number of meeting days.
         obs_days = np.bincount(meeting_days, minlength=time_steps + 1)
-        days_axis = np.arange(1, time_steps + 1)
-        C.write_csv(
-            pl.DataFrame(
-                {
-                    "meeting_days": days_axis,
-                    "persistence": days_axis / time_steps,
-                    "observed_edges": obs_days[1:],
-                    "null_edges_pooled": null_days[1:],
-                    # P(X > x), the side of the strict threshold rule
-                    "observed_ccdf": 1 - np.cumsum(obs_days)[1:] / obs_days.sum(),
-                    "null_ccdf": 1 - np.cumsum(null_days)[1:] / null_days.sum(),
-                }
-            ),
-            "ccdf_persistence.csv",
-        )
+        obs_ccdf = 1 - np.cumsum(obs_days) / obs_days.sum()
+        null_ccdf = 1 - np.cumsum(null_days) / null_days.sum()
+        rows = []
+        for lo, hi in C.merge_bins(obs_days[1:], C.MIN_PAIRS):
+            a, b = lo + 1, hi + 1
+            rows.append(
+                {"meeting_days_low": a, "meeting_days_high": b, "persistence_high": b / time_steps,
+                 "observed_edges": int(obs_days[a : b + 1].sum()), "null_edges_pooled": int(null_days[a : b + 1].sum()),
+                 # P(X > meeting_days_high), the side of the strict threshold rule
+                 "observed_ccdf": float(obs_ccdf[b]), "null_ccdf": float(null_ccdf[b])}
+            )
+        C.write_csv(pl.DataFrame(rows), "ccdf_persistence.csv")
         sorted_obs = np.sort(overlap)
         grid = OVERLAP_GRID.astype(np.float32)
+        tail = sorted_obs.size - np.searchsorted(sorted_obs, grid, side="right")
         C.write_csv(
             pl.DataFrame(
                 {
                     "overlap": OVERLAP_GRID,
-                    "observed_ccdf": 1 - np.searchsorted(sorted_obs, grid, side="right") / sorted_obs.size,
+                    # empty where fewer than MIN_PAIRS pairs lie above the point
+                    "observed_ccdf": [float(v) / sorted_obs.size if v >= C.MIN_PAIRS else None for v in tail],
                     "null_ccdf": 1 - np.searchsorted(null_overlap, grid, side="right") / total,
                 }
             ),
@@ -243,7 +265,8 @@ def main() -> None:
         obins = np.concatenate(([0.0], np.logspace(-4, 0, 41)))
         oidx = np.clip(np.searchsorted(obins, overlap, side="right") - 1, 0, len(obins) - 2)
         flat = np.bincount(meeting_days.astype(np.int64) * (len(obins) - 1) + oidx, minlength=(time_steps + 1) * (len(obins) - 1))
-        nz = np.flatnonzero(flat)
+        nz = np.flatnonzero(flat >= C.MIN_PAIRS)
+        withheld_joint = int(flat.sum() - flat[nz].sum())
         C.write_csv(
             pl.DataFrame(
                 {
@@ -265,6 +288,7 @@ def main() -> None:
             d, o = meeting_days[m], overlap[m]
             by_class[name] = {
                 "edges": int(m.sum()),
+                "edges_by_p_rnd": {p: v["edges"] for p, v in by_p[name].items()},
                 "meeting_days_mean": float(d.mean()),
                 "meeting_days_quantiles": dict(zip(map(str, qs), np.quantile(d, qs).tolist())),
                 "overlap_mean": float(o.mean()),
@@ -291,19 +315,28 @@ def main() -> None:
                 "mean_overlap_null": float(null_overlap.mean()),
                 "mean_meeting_days_observed": float(meeting_days.mean()),
                 "mean_meeting_days_null": float((null_days * np.arange(null_days.size)).sum() / null_days.sum()),
-                "partners_per_user": per_user_summary,
+                # distributions first; the means are dominated by a heavy tail
+                "partners_per_user": {name: by_p[name][str(C.P_RND)] | {"by_p_rnd": by_p[name]} for name in C.CLASS_NAMES},
+                "pairs_withheld_from_joint_table": withheld_joint,
                 "edges_by_class": by_class,
-                "users_with_no_friend_and_no_bridge": int(((counts[:, 0] + counts[:, 1]) == 0).sum()),
+                "users_with_no_friend_and_no_bridge": no_tie_by_p[str(C.P_RND)],
+                "users_with_no_friend_and_no_bridge_by_p_rnd": no_tie_by_p,
                 "aggregate_graph": {r["series"]: {k: v for k, v in r.items() if k != "series"} for r in final},
                 "null_replica_mean_degree": [r["mean_degree"] for r in null_graph_rows],
                 "mean_daily_degree": {
                     s: float(np.mean([r["mean_degree"] for r in daily if r["series"] == s]))
                     for s in ("observed", "random_replica_0")
                 },
-                "mean_daily_clustering": {
-                    s: float(np.mean([r["mean_clustering"] for r in daily if r["series"] == s]))
-                    for s in ("observed", "random_replica_0")
-                },
+                **(
+                    {
+                        "mean_daily_clustering": {
+                            s: float(np.mean([r["mean_clustering"] for r in daily if r["series"] == s]))
+                            for s in ("observed", "random_replica_0")
+                        }
+                    }
+                    if CLUSTERING
+                    else {}
+                ),
             },
         )
         for p in C.P_SENSITIVITY:
