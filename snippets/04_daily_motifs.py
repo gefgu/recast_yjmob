@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import polars as pl
 from fastmob import Locations, Staypoints
-from fastmob.measures.individual.motifs import motif_distribution
+from fastmob import motif_distribution
 
 day = datetime(2024, 1, 1)
 home, office, cafe = 1, 2, 3

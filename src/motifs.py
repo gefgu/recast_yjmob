@@ -23,7 +23,7 @@ from itertools import permutations
 
 import polars as pl
 from fastmob import Locations, Staypoints
-from fastmob.measures.individual.motifs import motif_distribution
+from fastmob import motif_distribution
 
 import common as C
 import fm

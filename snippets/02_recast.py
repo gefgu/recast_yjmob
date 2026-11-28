@@ -35,3 +35,14 @@ result = recast_from_staypoints(
 print("thresholds: persistence", result.persistence_threshold, "overlap", result.overlap_threshold)
 print("days observed:", result.time_steps)
 print(Counter(result.class_names.to_pylist()))
+
+# Friends per person, counting the people with none.
+friend = result.class_names.to_numpy(zero_copy_only=False) == "Friends"
+ends = np.concatenate([result.source_users.to_numpy()[friend], result.target_users.to_numpy()[friend]])
+per_person = np.bincount(ends, minlength=1000)
+print("people with no friend:", int((per_person == 0).sum()), "of", per_person.size)
+
+# Meeting days of each contact = persistence x number of days.
+meeting_days = np.rint(result.edge_persistence.to_numpy() * result.time_steps)
+print("median meeting days, friends vs random:", np.median(meeting_days[friend]),
+      np.median(meeting_days[result.class_names.to_numpy(zero_copy_only=False) == "Random"]))
