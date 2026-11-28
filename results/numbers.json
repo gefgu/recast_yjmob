@@ -1,0 +1,28 @@
+{
+  "dataset": {
+    "bin_minutes": 30,
+    "cells_occupied": 34032,
+    "cells_published_min_users": 24649,
+    "days": 75,
+    "median_observed_bins_per_user_day": 15.0,
+    "morning_share_gap": [
+      0.10238313331573799,
+      0.11698284930404645
+    ],
+    "non_working_days_data_driven": 26,
+    "observed_user_days": 7147619,
+    "pings": 111535175,
+    "stays_after_merging": 95736873,
+    "users": 100000,
+    "working_days_by_d_mod_7": {
+      "0": 0,
+      "1": 7,
+      "2": 10,
+      "3": 11,
+      "4": 11,
+      "5": 10,
+      "6": 0
+    },
+    "working_days_data_driven": 49
+  }
+}

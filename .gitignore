@@ -1,0 +1,6 @@
+.venv/
+work/
+work_*/
+__pycache__/
+*.parquet
+logs/

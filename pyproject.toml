@@ -1,0 +1,14 @@
+[project]
+name = "fastmob-friendships"
+version = "0.1.0"
+description = "Finding friendships in sparse mobility data with RECAST and fastmob (YJMob100K)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastmob==0.3.4",
+    "numpy",
+    "polars",
+    "pyarrow",
+]
+
+[tool.uv]
+package = false
