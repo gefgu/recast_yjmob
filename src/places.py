@@ -86,6 +86,18 @@ def main() -> None:
         )
         share = pings.group_by("purpose").agg(pl.len().alias("n")).with_columns(pl.col("n") / pl.col("n").sum())
 
+        # How noisy is "the same 500 m cell"? Distance of night pings from the home cell.
+        centres = pl.read_parquet(C.WORK / "cells.parquet")
+        homes = pick(places, "home").join(centres, on="location_id").select("uid", home_lat="lat", home_lon="lon")
+        km = (
+            ((pl.col("lat") - pl.col("home_lat")) * 111.0) ** 2 + ((pl.col("lon") - pl.col("home_lon")) * 91.0) ** 2
+        ).sqrt()
+        near = (
+            pings.filter(night).select("uid", "location_id").join(centres, on="location_id").join(homes, on="uid")
+            .select(same_cell=(km < 0.05).mean(), within_one_cell=(km < 0.8).mean())
+            .to_dicts()[0]
+        )
+
     C.update_numbers(
         "places",
         {
@@ -99,6 +111,7 @@ def main() -> None:
             },
             "share_of_observed_time": dict(zip(share["purpose"].to_list(), share["n"].to_list())),
             "merged_stay_input_comparison": comparison,
+            "night_pings_relative_to_home_cell": near,
         },
     )
 

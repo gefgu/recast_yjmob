@@ -32,7 +32,7 @@ Headline values, one section per stage.
 | section | content |
 |---|---|
 | `dataset` | pings, users, days, occupied cells, merged stays, median observed bins per user-day, working-day detection |
-| `places` | users with a home / work cell, label support, share of observed time per label, agreement with merged-stay input |
+| `places` | users with a home / work cell, label support, share of observed time per label, agreement with merged-stay input, how often night pings are in or next to the home cell |
 | `recast` | thresholds, edge counts, per-user partner statistics by class (including zeros), per-class meeting days and overlap, observed vs random aggregate and daily graph statistics |
 | `meetings` | per class: meeting days and hours, context shares, routine shares, shares on non-working days, partner counts among users who have any, share of links held by the top 1% of users, crowding and spatial concentration of meetings; the all-observed-time baseline |
 | `motifs` | places per day, motif subsets, share of user-days with a friend meeting, coverage and withheld shares |

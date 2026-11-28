@@ -103,7 +103,7 @@ staypoints. For the random replicas this repo calls the private
 
 - **16.** Memory of `recast_from_staypoints` grows with the number of contacts.
   Measured process peaks (inputs included): 10k users about 3 GiB, 25k about
-  7 GiB, 50k about 19 GiB, 100k users (174 million contacts) 67 GiB and 22
+  7 GiB, 50k about 19 GiB, 100k users (174 million contacts) 62 to 67 GiB over two runs and 21 to 22
   minutes on 32 cores. The five null replicas run concurrently with no option to
   run fewer at once, trading time for memory. It fits on this 89 GiB machine
   with little to spare. An earlier fastmob benchmark with stretched stays ran
