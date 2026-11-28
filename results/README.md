@@ -34,7 +34,7 @@ Headline values, one section per stage.
 | `dataset` | pings, users, days, occupied cells, merged stays, median observed bins per user-day, working-day detection |
 | `places` | users with a home / work cell, label support, share of observed time per label, agreement with merged-stay input |
 | `recast` | thresholds, edge counts, per-user partner statistics by class (including zeros), per-class meeting days and overlap, observed vs random aggregate and daily graph statistics |
-| `meetings` | per class: meeting days and hours, context shares, routine shares, shares on non-working days; the all-observed-time baseline |
+| `meetings` | per class: meeting days and hours, context shares, routine shares, shares on non-working days, partner counts among users who have any, share of links held by the top 1% of users, crowding and spatial concentration of meetings; the all-observed-time baseline |
 | `motifs` | places per day, motif subsets, share of user-days with a friend meeting, coverage and withheld shares |
 
 ## Dataset
@@ -74,6 +74,7 @@ Headline values, one section per stage.
 | `pair_dominant_context.csv` | `class`; `dominant_context` with most shared half hours; `tied` (ties go to the first of home-home, home-work, home-other, work-work, work-other, other-other); `pairs` |
 | `meeting_days_distribution.csv` | `class`; `meeting_days`; `pairs` |
 | `meeting_hours_distribution.csv` | `class`; `meeting_hours`; `pairs` |
+| `meetings_by_cell_occupancy.csv` | `class`; `people_in_cell` observed users in that cell and half hour (both members included); `pair_bins` |
 | `meetings_by_routine.csv` | `class` (or `All observed time (baseline)`: every observed half hour of every user); `routine`; `work_observed` (that user-day had a work-cell bin); `working_day`; `t`; `person_bins` |
 
 `routine` values, from one person's own observed day: `at_work`, `at_home`,
@@ -95,7 +96,7 @@ cut at midnight. User-days without any stop are absent.
 |---|---|
 | `motif_distribution.csv` | `subset`; `motif_id` (fastmob's id, -1 = more than 6 places); `nodes`; `edges` as `from>to` list, node 0 = home; `count` user-days; `percentage` within the subset; `users`. Subsets: `all`, `well_observed` (24+ bins), `working_day`, `non_working_day`, `friend_met`, `user_has_friend_but_not_met`, `user_has_no_friend`, `well_observed_friend_met`, `well_observed_friend_not_met`, `all_cells_no_dwell_filter` (every visited cell is a node) |
 | `motif_social_patterns.csv` | `pattern_id` (rank by frequency); `motif_id`; `nodes`; `edges`; `node_roles` per node, `\|`-separated, node order as in `edges`; `node_ties` strongest class met at that place that day (`none`, `friend`, `bridge`, `acquaintance`; Random counts as none); `user_days`; `users`; `share_of_all_user_days`; `working_day_fraction`; `well_observed_fraction` |
-| `motif_social_timing.csv` | for the 100 most frequent patterns: `pattern_id`; `canonical_node`; `tie` (`friend`, else `bridge`); `hour_band`; `routine`; `user_days` with such a meeting |
+| `motif_social_timing.csv` | for the 100 most frequent patterns: `pattern_id`; `canonical_node`; `tie` (`friend`, else `bridge`); `hour_band`; `routine`; `user_days` with such a meeting; `users` (rows with fewer than 10 users omitted) |
 | `motif_examples.csv` | the most frequent patterns with a friend node, for abstract diagrams |
 
 The motif subsets are not matched on how much of the day was observed, and a day

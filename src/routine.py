@@ -128,14 +128,23 @@ def main() -> None:
     pair_context = np.zeros((n_edges, 9), dtype=np.uint16)
 
     by_hour, by_routine, meeting_days_context, person_meetings = [], [], [], []
+    by_occupancy, by_cell = [], []
     with C.Stage("meetings, day by day"):
         for d in sorted(k[0] for k in by_day):
-            pairs = day_pairs(by_day.pop((d,)), keys)
+            day = by_day.pop((d,))
+            pairs = day_pairs(day, keys)
             edge = pairs["edge"].to_numpy()
             context = (3 * np.minimum(pairs["purpose"].to_numpy(), pairs["purpose_b"].to_numpy())
                        + np.maximum(pairs["purpose"].to_numpy(), pairs["purpose_b"].to_numpy())).astype(np.uint8)
             cls = classes[edge]
             pairs = pairs.with_columns(context=pl.Series(context), **{"class": pl.Series(cls)})
+            # how crowded is the cell during the half hour in which the pair "meets"
+            occupancy = day.group_by("t", "location_id").agg(people=pl.len())
+            by_occupancy.append(
+                pairs.select("class", "t", "location_id").join(occupancy, on=["t", "location_id"])
+                .group_by("class", "people").agg(pl.len().alias("pair_bins"))
+            )
+            by_cell.append(pairs.group_by("class", "location_id").agg(pl.len().alias("pair_bins")))
             np.add.at(pair_bins, edge, 1)
             np.add.at(pair_context, (edge, context), 1)
             pair_days[np.unique(edge)] += 1
@@ -191,6 +200,10 @@ def main() -> None:
             ]
         )
         C.write_csv(routine_all.with_columns(routine_name.alias("routine")), "meetings_by_routine.csv")
+
+        occupancy = pl.concat(by_occupancy).group_by("class", "people").agg(pl.col("pair_bins").sum()).sort("class", "people")
+        C.write_csv(occupancy.select(class_name, pl.col("people").alias("people_in_cell"), "pair_bins"), "meetings_by_cell_occupancy.csv")
+        cells = pl.concat(by_cell).group_by("class", "location_id").agg(pl.col("pair_bins").sum())
 
         context_days = (
             pl.concat(meeting_days_context).group_by("class", "context", "working_day").agg(pl.col("pair_days").sum())
@@ -252,6 +265,26 @@ def main() -> None:
                 "share_of_pair_bins_on_non_working_days": float(
                     hour.filter((pl.col("class") == k) & ~pl.col("working_day"))["pair_bins"].sum() / n
                 ),
+            }
+        # How skewed are partner counts, and how crowded / concentrated are the meetings?
+        counts = pl.read_parquet(C.WORK / "user_class_counts.parquet")
+        top = max(counts.height // 100, 1)
+        for k, name in enumerate(C.CLASS_NAMES):
+            col = np.sort(counts[name].to_numpy())
+            have = col[col > 0]
+            o = occupancy.filter(pl.col("class") == k)
+            cumulative = np.cumsum(o["pair_bins"].to_numpy())
+            quantile = lambda q: int(o["people"][int(np.searchsorted(cumulative, q * cumulative[-1]))])
+            per_cell = np.sort(cells.filter(pl.col("class") == k)["pair_bins"].to_numpy())[::-1]
+            summary[name] |= {
+                "users_with_at_least_one": int(have.size),
+                "partners_among_users_with_at_least_one": {
+                    "median": float(np.median(have)), "mean": float(have.mean()), "p90": float(np.quantile(have, 0.9))
+                },
+                "share_of_partner_links_held_by_top_1pct_users": float(col[-top:].sum() / col.sum()),
+                "people_in_cell_during_meeting": {"p25": quantile(0.25), "median": quantile(0.5), "p75": quantile(0.75)},
+                "share_of_pair_bins_in_busiest_100_cells": float(per_cell[:100].sum() / per_cell.sum()),
+                "cells_holding_half_of_pair_bins": int(np.searchsorted(np.cumsum(per_cell), per_cell.sum() / 2) + 1),
             }
         b = baseline.group_by("routine").agg(pl.col("person_bins").sum())
         m = b["person_bins"].sum()

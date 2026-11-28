@@ -210,7 +210,10 @@ def annotate(visits, pings, meetings, home, places, cache):
         .select(*KEY, "motif_id", "labels", "canonical_node", "tie", "band", "routine")
         .unique()
     )
-    timing = timing.group_by("motif_id", "labels", "canonical_node", "tie", "band", "routine").agg(user_days=pl.len())
+    # chunks hold disjoint users, so the distinct-user counts can be added up
+    timing = timing.group_by("motif_id", "labels", "canonical_node", "tie", "band", "routine").agg(
+        user_days=pl.len(), users=pl.col("uid").n_unique()
+    )
     return days, timing
 
 
@@ -324,9 +327,9 @@ def main() -> None:
         )
         timing = (
             pl.concat(all_timing).group_by("motif_id", "labels", "canonical_node", "tie", "band", "routine")
-            .agg(pl.col("user_days").sum())
+            .agg(pl.col("user_days").sum(), pl.col("users").sum())
             .join(published.select("pattern_id", "motif_id", "labels"), on=["motif_id", "labels"])
-            .filter((pl.col("pattern_id") <= 100) & (pl.col("user_days") >= C.MIN_CELL_USERS))
+            .filter((pl.col("pattern_id") <= 100) & (pl.col("users") >= C.MIN_CELL_USERS))
         )
         from routine import ROUTINE
 
@@ -336,6 +339,7 @@ def main() -> None:
                 hour_band=pl.col("band").replace_strict(dict(enumerate(HOUR_BANDS)), return_dtype=pl.String),
                 routine=pl.col("routine").replace_strict(dict(enumerate(ROUTINE)), return_dtype=pl.String),
                 user_days="user_days",
+                users="users",
             ).sort("pattern_id", "canonical_node", "tie", "hour_band", "routine"),
             "motif_social_timing.csv",
         )

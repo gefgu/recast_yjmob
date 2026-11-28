@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${YJMOB_PATH:?set YJMOB_PATH to yjmob_wgs84_simple.parquet}"
 export YJMOB_PATH
+if [ -n "${FF_MAX_USERS:-}" ]; then echo "WARNING: pilot on uid < $FF_MAX_USERS; the network differs, do not publish"; fi
 mkdir -p logs "${FF_WORK:-work}" "${FF_RESULTS:-results}"
 rm -f "${FF_RESULTS:-results}"/*.csv "${FF_RESULTS:-results}"/numbers.json
 uv sync --frozen

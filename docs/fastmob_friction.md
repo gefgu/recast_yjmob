@@ -102,8 +102,15 @@ staypoints. For the random replicas this repo calls the private
 ## Scale
 
 - **16.** Memory of `recast_from_staypoints` grows with the number of contacts.
-  Measured peaks (process total, including inputs): 10k users about 3 GiB, 25k
-  about 7 GiB, 50k about 19 GiB; the full-run figure is in the repository report
-  below. The five null replicas run concurrently with no option to run fewer at
-  once, trading time for memory.
-  Earlier fastmob benchmarks with stretched stays ran out of memory at this size.
+  Measured process peaks (inputs included): 10k users about 3 GiB, 25k about
+  7 GiB, 50k about 19 GiB, 100k users (174 million contacts) 67 GiB and 22
+  minutes on 32 cores. The five null replicas run concurrently with no option to
+  run fewer at once, trading time for memory. It fits on this 89 GiB machine
+  with little to spare. An earlier fastmob benchmark with stretched stays ran
+  out of memory on this dataset.
+- **17.** `clustering_coefficients` and `topological_overlap` are the slow part
+  at this density (mean aggregate degree about 3,500 observed, 5,400 random):
+  the diagnostics outside the classifier took about 75 minutes.
+- **18.** Topological overlap here is `|N(i) & N(j)| / |N(i) | N(j)|` with `i` and
+  `j` themselves left inside the union. Negligible at these degrees, but worth
+  checking against the paper's definition for small graphs.
