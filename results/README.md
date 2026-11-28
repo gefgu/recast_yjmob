@@ -1,7 +1,7 @@
 # results/
 
-Aggregates only. No file has a user identifier, a coordinate or a calendar date,
-and no row is a trace. Rebuild with `YJMOB_PATH=... FF_ROBUSTNESS=1 ./run_all.sh`
+Aggregates only. No file has a user identifier or a calendar date, and no row is
+a trace. The only coordinates are cell centres in `dataset_cells.csv`. Rebuild with `YJMOB_PATH=... FF_ROBUSTNESS=1 ./run_all.sh`
 from the repository root; `src/check_publishable.py` runs at the end.
 
 ## Read this first
@@ -39,7 +39,7 @@ from the repository root; `src/check_publishable.py` runs at the end.
   partner of that class. Compare with the baseline before saying that meetings
   concentrate somewhere.
 - **t** is the half-hour slot 0-47; **d** the day index 0-74 (27 absent);
-  **x, y** the dataset's grid indices 1-200. **working_day** is derived from the
+  **x, y** the dataset's grid indices 1-200 (x grows northwards, y eastwards). **working_day** is derived from the
   data (share of the day's pings in slots 14-17 above 0.11), not from a calendar.
 
 ## Limitations to carry into any text
@@ -53,7 +53,7 @@ from the repository root; `src/check_publishable.py` runs at the end.
 - "Same cell" is noisy: `places.night_pings_relative_to_home_cell`.
 - Partner counts grow with the number of users in the sample.
 - The dataset descriptor says the data is intended as a mobility-prediction
-  benchmark; see `docs/data_provenance.md` before publishing.
+  benchmark; see `docs/data_provenance.md`.
 
 ## Publication rule (fewer than 10 users)
 
@@ -87,7 +87,7 @@ from the repository root; `src/check_publishable.py` runs at the end.
 
 | file | columns |
 |---|---|
-| `dataset_cells.csv` (map density) | `x`, `y` grid indices; `pings`; `users` |
+| `dataset_cells.csv` (map density) | `x`, `y` grid indices; `lat`, `lon` cell centre (corrected reconstruction, Nagoya area); `pings`; `users`. Cells with fewer than 10 users omitted |
 | `dataset_by_day.csv` | `d`; `pings`; `users`; `morning_share_07_09`; `working_day`; `d_mod_7` |
 | `dataset_by_slot.csv` | `t`; `pings`; `users`; `hour` |
 | `dataset_bins_per_user_day.csv` (sparsity) | `bins_low`, `bins_high` observed half hours in a day; `user_days`; `users` |

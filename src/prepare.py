@@ -74,9 +74,10 @@ def main() -> None:
         pings, excluded_pings = load_pings()
 
     with C.Stage("cells"):
-        cells = pings.select("lat", "lon").unique().sort("lat", "lon").with_row_index("location_id")
+        cells = pings.select("lat", "lon").unique().sort("lat", "lon")
         x, y = grid_indices(cells["lat"].to_numpy(), cells["lon"].to_numpy())
-        cells = cells.with_columns(x=pl.Series(x), y=pl.Series(y))
+        # ids follow the grid indices, so no result depends on the coordinates themselves
+        cells = cells.with_columns(x=pl.Series(x), y=pl.Series(y)).sort("x", "y").with_row_index("location_id")
         pings = pings.join(cells, on=["lat", "lon"]).select(
             pl.col("uid").cast(pl.UInt32),
             "location_id",
@@ -100,7 +101,7 @@ def main() -> None:
             .join(cells, on="location_id")
         )
         published = density.filter(pl.col("users") >= C.MIN_CELL_USERS).sort("x", "y")
-        C.write_csv(published.select("x", "y", "pings", "users"), "dataset_cells.csv")
+        C.write_csv(published.select("x", "y", "lat", "lon", "pings", "users"), "dataset_cells.csv")
 
         daily = (
             pings.with_columns((pl.col("bin") // C.BINS_PER_DAY).alias("d"), (pl.col("bin") % C.BINS_PER_DAY).alias("t"))

@@ -1,11 +1,11 @@
 """Recover the dataset's 200 x 200 grid indices from the input file's cell centres.
 
-The input file carries one coordinate pair per grid cell. Publishable outputs use
-only the grid indices (x, y in 1..200, the dataset's own convention), so they
-are rebuilt here by fitting a regular lattice, with no geographic constants.
+The input file carries one coordinate pair per grid cell. The release's own grid
+indices (x, y in 1..200) are rebuilt here by fitting a regular lattice, with no
+geographic constants, and used to number the cells.
 
-Orientation follows the transform that produced the input file (see
-docs/data_provenance.md): y grows with longitude, x grows as latitude falls.
+Orientation follows the transform of the corrected input file (see
+docs/data_provenance.md): x grows with latitude, y with longitude.
 """
 
 from __future__ import annotations
@@ -39,6 +39,6 @@ def grid_indices(lat: np.ndarray, lon: np.ndarray) -> tuple[np.ndarray, np.ndarr
     east = (lon - lon.mean()) * np.cos(np.radians(lat)) / np.cos(np.radians(lat.mean()))
     column = _lattice_axis(east, lat)
     row = _lattice_axis(lat, east)
-    x, y = SIZE - row, column + 1
+    x, y = row + 1, column + 1
     assert len(np.unique(x * 1000 + y)) == len(x), "two cells map to the same grid index"
     return x.astype(np.uint16), y.astype(np.uint16)
