@@ -71,7 +71,7 @@ def dataset_map():
     quads = np.stack([lon, lat], axis=1)[:, None, :] + corners[None]
     bounds = (lon.min() - 0.02, lon.max() + 0.02, lat.min() - 0.015, lat.max() + 0.015)
     aspect = 1 / np.cos(np.radians(lat.mean()))
-    h = 545.0
+    h = 716.0
     w = h * (bounds[1] - bounds[0]) / ((bounds[3] - bounds[2]) * aspect)
     fig = new(w + 4, h + 4)
     geo = fig.add_axes((2 / (w + 4), 2 / (h + 4), w / (w + 4), h / (h + 4)))
