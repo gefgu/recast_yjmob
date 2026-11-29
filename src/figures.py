@@ -138,9 +138,9 @@ def dataset_map():
     aspect = 1 / np.cos(np.radians(lat.mean()))
 
     fig, ax = canvas()
-    map_h = 690.0
+    map_h = 656.0
     map_w = map_h * (bounds[1] - bounds[0]) / ((bounds[3] - bounds[2]) * aspect)
-    geo = fig.add_axes((24 / 1280, 15 / 720, map_w / 1280, map_h / 720))
+    geo = fig.add_axes((24 / 1280, 50 / 720, map_w / 1280, map_h / 720))
     geo.set_xlim(*bounds[:2])
     geo.set_ylim(*bounds[2:])
     geo.set_xticks([])
@@ -174,23 +174,17 @@ def dataset_map():
         ax.text(left, 552 - 76 * i, big, fontsize=30, fontweight="bold", color="#1b64be")
         ax.text(left, 524 - 76 * i, small, fontsize=15, color=INK2)
 
-    ax.text(left, 306, "Different people seen in each cell", fontsize=16, fontweight="bold")
-    ax.text(left, 280, "All pings, 74 days (day 27 excluded), log scale", fontsize=13, color=INK2)
-    bar = fig.add_axes((left / 1280, 244 / 720, 480 / 1280, 22 / 720))
+    ax.text(left, 266, "Different people seen in each cell", fontsize=16, fontweight="bold")
+    ax.text(left, 240, "74 days, log scale", fontsize=13, color=INK2)
+    bar = fig.add_axes((left / 1280, 204 / 720, 480 / 1280, 22 / 720))
     colorbar = fig.colorbar(cells, cax=bar, orientation="horizontal")
     colorbar.set_ticks([10, 100, 1000, 10000], labels=["10", "100", "1,000", "10,000"])
     colorbar.ax.minorticks_off()
     colorbar.outline.set_visible(False)
     colorbar.ax.tick_params(length=0, labelsize=13)
-    ax.text(left, 190, "Blank: cells with fewer than 10 people are not drawn.", fontsize=13, color=INK2)
-    credit = (
-        "Data: YJMob100K (Yabe et al., 2024), CC BY 4.0.\n"
-        "Coastline: Natural Earth (public domain).\n"
-        "The release does not name the city. Placement over\n"
-        "Nagoya is a reconstruction, not confirmed by the\n"
-        "data publisher."
-    )
-    ax.text(left, 20, credit, fontsize=13, color=INK2, linespacing=1.45, va="bottom")
+    ax.plot([24, 1256], [38, 38], color=AXIS, lw=1)
+    ax.text(24, 18, "Data: YJMob100K (Yabe et al., 2024), CC BY 4.0. Coastline: Natural Earth. City inferred (Pintér, 2024).",
+            fontsize=13, color=INK2, va="center")  # fmt: skip
     save(fig, "fig01_dataset_map")
 
 
