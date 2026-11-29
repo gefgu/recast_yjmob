@@ -4,3 +4,4 @@ work_*/
 __pycache__/
 *.parquet
 logs/
+work_stays/
