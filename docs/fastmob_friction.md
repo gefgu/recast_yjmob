@@ -105,12 +105,13 @@ staypoints. For the random replicas this repo calls the private
 ## Scale
 
 - **16.** Memory of `recast_from_staypoints` grows with the number of contacts.
-  Measured process peaks (inputs included): 10k users about 3 GiB, 25k about
-  7 GiB, 50k about 19 GiB, 100k users (174 million contacts) 62 to 67 GiB over two runs and 21 to 22
-  minutes on 32 cores. The five null replicas run concurrently with no option to
-  run fewer at once, trading time for memory. It fits on this 89 GiB machine
-  with little to spare. An earlier fastmob benchmark with stretched stays ran
-  out of memory on this dataset.
+  With every ping as presence (174 million contacts among 100k users) it needed
+  62 to 67 GiB and about 21 minutes on 32 cores; with the stay definition used
+  now (12 million contacts) about 6 GiB and under a minute. The five null
+  replicas run concurrently with no option to run fewer at once, trading time for
+  memory. An earlier fastmob benchmark with stretched stays ran out of memory on
+  this dataset.
 - **17.** `clustering_coefficients` and `topological_overlap` are the slow part
-  at this density (mean aggregate degree about 3,500 observed, 5,400 random):
-  the diagnostics outside the classifier took about 75 minutes.
+  on dense graphs: with every ping as presence (mean aggregate degree about
+  3,500 observed, 5,400 random) the diagnostics outside the classifier took
+  about 75 minutes.
