@@ -1,0 +1,7 @@
+pattern_id,motif_id,nodes,edges,node_roles,node_ties,user_days,users,share_of_all_observed_user_days,share_of_user_days_with_a_motif
+5,68719476736,1,"",home,friend,226309,24055,0.03203791,0.05381791
+9,137438953478,2,0>1;1>0,home|work,friend|friend,121269,17378,0.01716770,0.02883864
+10,137438953478,2,0>1;1>0,home|other,friend|friend,103709,19640,0.01468178,0.02466275
+11,137438953478,2,0>1;1>0,home|work,bridge|friend,90581,19362,0.01282329,0.02154081
+12,137438953478,2,0>1;1>0,home|work,none|friend,73491,16847,0.01040391,0.01747669
+13,137438953478,2,0>1;1>0,home|other,friend|bridge,59792,18633,0.00846458,0.01421897

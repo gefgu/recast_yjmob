@@ -1,18 +1,22 @@
 {
   "dataset": {
     "bin_minutes": 30,
-    "cells_occupied": 34032,
-    "cells_published_min_users": 24649,
-    "days": 75,
+    "cells_occupied": 34026,
+    "cells_published_min_users": 24643,
+    "days": 74,
+    "excluded_days": [
+      27
+    ],
     "median_observed_bins_per_user_day": 15.0,
     "morning_share_gap": [
-      0.10238313331573799,
+      0.10229221777550011,
       0.11698284930404645
     ],
-    "non_working_days_data_driven": 26,
-    "observed_user_days": 7147619,
-    "pings": 111535175,
-    "stays_after_merging": 95736873,
+    "non_working_days_data_driven": 25,
+    "observed_user_days": 7063787,
+    "pings": 110569010,
+    "pings_excluded": 966165,
+    "stays_after_merging": 94958463,
     "users": 100000,
     "working_days_by_d_mod_7": {
       "0": 0,
@@ -26,280 +30,1063 @@
     "working_days_data_driven": 49
   },
   "meetings": {
-    "baseline_routine_share_of_observed_time": {
-      "at_home": 0.20503323727245687,
-      "at_work": 0.14624667061310478,
-      "elsewhere_after_returning_home": 0.033820559298893826,
-      "elsewhere_after_work_before_home": 0.1124091121926334,
-      "elsewhere_before_work": 0.1323014107432924,
-      "elsewhere_between_work": 0.11564712208502834,
-      "elsewhere_no_work_that_day": 0.25452521144114404,
-      "elsewhere_user_has_no_work_cell": 1.6676353446345512e-05
+    "baseline_all_users": {
+      "hour_of_day_share": [
+        0.016596919878363748,
+        0.01555520846211791,
+        0.014481987312719902,
+        0.014275310957383085,
+        0.015540457493469464,
+        0.020879494172915177,
+        0.03500817272398478,
+        0.05422560987025207,
+        0.059917340310815845,
+        0.056018906201656324,
+        0.056316195650119326,
+        0.0573519288994267,
+        0.06093032758455556,
+        0.05842927417004096,
+        0.05669289252024595,
+        0.05818742521073491,
+        0.05939836125872883,
+        0.06202770559309521,
+        0.05751068043387564,
+        0.04795764201922401,
+        0.03943580574701718,
+        0.03325540311883049,
+        0.027703295887337692,
+        0.022303654523089245
+      ],
+      "routine_share": {
+        "at_home": 0.20346723733892524,
+        "at_work": 0.14656225103218343,
+        "elsewhere_after_returning_home": 0.03393209363093692,
+        "elsewhere_after_work_before_home": 0.11303245819059066,
+        "elsewhere_before_work": 0.13286747344486488,
+        "elsewhere_between_work": 0.11612127123142371,
+        "elsewhere_no_work_that_day": 0.25400051967544973
+      },
+      "share_on_days_without_observed_work": 0.3311642294708074,
+      "share_on_non_working_days": 0.2995308721675269,
+      "users": 100000
     },
-    "baseline_share_of_observed_time_on_days_without_observed_work": 0.333114006410982,
-    "baseline_share_of_observed_time_on_non_working_days": 0.30559863289764866,
+    "baseline_is": "all observed time",
     "by_class": {
       "Acquaintances": {
-        "cells_holding_half_of_pair_bins": 5,
-        "context_share_of_pair_bins": {
-          "home-home": 0.0005260124986242431,
-          "home-other": 0.08076656760211096,
-          "home-work": 0.005330506409047022,
-          "other-other": 0.4966058879453822,
-          "work-other": 0.3932091658187076,
-          "work-work": 0.023561859726128006
+        "baseline_users_with_this_class": {
+          "hour_of_day_share": [
+            0.01763055356019545,
+            0.016391878580232267,
+            0.015039895264748264,
+            0.014477588684298477,
+            0.015206337181131286,
+            0.01948765665345065,
+            0.03174278067281455,
+            0.05243455599202461,
+            0.06030957624839037,
+            0.05573863329153751,
+            0.055828973370098824,
+            0.05699619732445269,
+            0.06020081479631742,
+            0.05794472917605977,
+            0.0565062511463018,
+            0.05799378355291446,
+            0.05934488347390002,
+            0.06189846518260375,
+            0.05789107595137495,
+            0.04868698867210244,
+            0.040606345355128616,
+            0.03476903040256729,
+            0.02918545752858801,
+            0.023687547938766523
+          ],
+          "routine_share": {
+            "at_home": 0.22166368594639652,
+            "at_work": 0.15370082146074945,
+            "elsewhere_after_returning_home": 0.0364389577909172,
+            "elsewhere_after_work_before_home": 0.11172149917970325,
+            "elsewhere_before_work": 0.1274536119805546,
+            "elsewhere_between_work": 0.12267928043153094,
+            "elsewhere_no_work_that_day": 0.22634214321014803
+          },
+          "share_on_days_without_observed_work": 0.30754787069318223,
+          "share_on_non_working_days": 0.3012118275818679,
+          "users": 33920
         },
-        "meeting_days_mean": 2.118003246176265,
+        "context_share": {
+          "home-home": 0.0014398138288940602,
+          "home-other": 0.17202787979058334,
+          "home-work": 0.005415790764158899,
+          "other-other": 0.5188676643846939,
+          "work-other": 0.29282844930395835,
+          "work-work": 0.009420401927711418
+        },
+        "crowding": {
+          "cells_holding_half_of_pair_half_hours": 5,
+          "cells_holding_half_of_person_half_hours": 172,
+          "people_in_cell_per_pair_half_hour": {
+            "median": 69,
+            "p25": 26,
+            "p75": 146
+          },
+          "people_in_cell_per_person_half_hour": {
+            "median": 12,
+            "p25": 6,
+            "p75": 29
+          },
+          "share_of_pair_half_hours_in_busiest_100_cells": 0.8257413240066047,
+          "share_of_person_half_hours_in_busiest_100_cells": 0.42231844958144
+        },
+        "hour_of_day_share": [
+          0.004462424837058861,
+          0.0033229651324975045,
+          0.002433678399091986,
+          0.0017817717008172908,
+          0.0017410830570710645,
+          0.003597480218034273,
+          0.014413019228848923,
+          0.057113707524343006,
+          0.07940362175126055,
+          0.062473237000156,
+          0.06167030258491933,
+          0.06433212167645741,
+          0.07094606960138988,
+          0.06745270966822586,
+          0.06439679707525053,
+          0.06692411265885895,
+          0.07098480376879895,
+          0.08344032610615365,
+          0.07830147477677216,
+          0.053685378349306145,
+          0.03654213335711872,
+          0.02508374931104709,
+          0.015977133337573956,
+          0.009519898878947908
+        ],
+        "meeting_days_mean": 2.117437971310424,
         "meeting_days_median": 2.0,
-        "meeting_hours_mean": 1.1218043019451671,
+        "meeting_hours_mean": 1.121522922720289,
         "meeting_hours_median": 1.0,
-        "meeting_hours_per_meeting_day": 0.5296518331454002,
-        "pair_bins": 13256339,
-        "pairs": 5908490,
-        "partners_among_users_with_at_least_one": {
-          "mean": 347.1804213062256,
-          "median": 45.0,
-          "p90": 1382.800000000003
+        "meeting_hours_per_meeting_day": 0.529660343262008,
+        "pair_weighted": {
+          "context_share_of_pair_half_hours": {
+            "home-home": 0.0005299849558259049,
+            "home-other": 0.08068628371000643,
+            "home-work": 0.005358057307680954,
+            "other-other": 0.4968938880277682,
+            "work-other": 0.39303676774405866,
+            "work-work": 0.023495018254659886
+          },
+          "pair_half_hours": 13245659,
+          "routine_share_of_pair_half_hour_sides": {
+            "at_home": 0.0435521554646696,
+            "at_work": 0.2226924307805297,
+            "elsewhere_after_returning_home": 0.02270894939995058,
+            "elsewhere_after_work_before_home": 0.22752692032914332,
+            "elsewhere_before_work": 0.1618546498894468,
+            "elsewhere_between_work": 0.13507727324099164,
+            "elsewhere_no_work_that_day": 0.1865876208952684
+          },
+          "share_of_pair_half_hours_on_non_working_days": 0.10760431021212308
         },
-        "people_in_cell_during_meeting": {
-          "median": 69,
-          "p25": 25,
-          "p75": 146
+        "pairs": 5905211,
+        "partner_counts_by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.86198,
+              "1-4": 0.0349,
+              "100-499": 0.02777,
+              "20-99": 0.03299,
+              "5-19": 0.02726,
+              "500+": 0.0151
+            },
+            "edge_share": 0.006451788401884032,
+            "edges": 1118532,
+            "mean": 22.37064,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 28.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "p90": 5.0,
+            "p99": 709.0099999999948,
+            "share_with_zero": 0.86198,
+            "users_with_at_least_one": 13802,
+            "users_with_zero": 86198
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.6608,
+              "1-4": 0.07243,
+              "100-499": 0.07437,
+              "20-99": 0.0768,
+              "5-19": 0.05871,
+              "500+": 0.05689
+            },
+            "edge_share": 0.03406176295401295,
+            "edges": 5905211,
+            "mean": 118.10422,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 45.0,
+            "p25": 0.0,
+            "p75": 7.0,
+            "p90": 187.10000000000582,
+            "p99": 2519.0,
+            "share_with_zero": 0.6608,
+            "users_with_at_least_one": 33920,
+            "users_with_zero": 66080
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 0.30166,
+              "1-4": 0.09717,
+              "100-499": 0.19406,
+              "20-99": 0.16399,
+              "5-19": 0.1037,
+              "500+": 0.13942
+            },
+            "edge_share": 0.09457330770826665,
+            "edges": 16395961,
+            "mean": 327.91922,
+            "median": 19.0,
+            "median_among_users_with_at_least_one": 87.0,
+            "p25": 0.0,
+            "p75": 193.0,
+            "p90": 823.0,
+            "p99": 3797.0,
+            "share_with_zero": 0.30166,
+            "users_with_at_least_one": 69834,
+            "users_with_zero": 30166
+          }
         },
-        "routine_share_of_person_bins": {
-          "at_home": 0.04357454950420323,
-          "at_work": 0.2228316958400053,
-          "elsewhere_after_returning_home": 0.022668211789091997,
-          "elsewhere_after_work_before_home": 0.22712488719547683,
-          "elsewhere_before_work": 0.16151642621692158,
-          "elsewhere_between_work": 0.13513063448362328,
-          "elsewhere_no_work_that_day": 0.1871535949706778
+        "person_half_hours": 5628106,
+        "routine_share": {
+          "at_home": 0.10051409834853857,
+          "at_work": 0.19361078131790696,
+          "elsewhere_after_returning_home": 0.03365626020547587,
+          "elsewhere_after_work_before_home": 0.16382953697034136,
+          "elsewhere_before_work": 0.14381285640320207,
+          "elsewhere_between_work": 0.14906488968047155,
+          "elsewhere_no_work_that_day": 0.21551157707406363
         },
-        "share_of_pair_bins_in_busiest_100_cells": 0.8244963409580881,
-        "share_of_pair_bins_on_non_working_days": 0.10893588342905232,
-        "share_of_partner_links_held_by_top_1pct_users": 0.2520939360141085,
-        "share_of_person_bins_on_days_without_observed_work": 0.20252341162971163,
-        "users_with_at_least_one": 34037
+        "share_of_partner_links_held_by_top_1pct_users": 0.25237921219072446,
+        "share_on_days_without_observed_work": 0.25294779451559724,
+        "share_on_non_working_days": 0.2238806447497613,
+        "users_with_at_least_one": 33920
       },
       "Bridges": {
-        "cells_holding_half_of_pair_bins": 967,
-        "context_share_of_pair_bins": {
-          "home-home": 0.10495951034051543,
-          "home-other": 0.19964192595594826,
-          "home-work": 0.1054428853154429,
-          "other-other": 0.18720707780889098,
-          "work-other": 0.2595281623622004,
-          "work-work": 0.143220438217002
+        "baseline_users_with_this_class": {
+          "hour_of_day_share": [
+            0.016595917904963717,
+            0.015554129446507978,
+            0.01448117977771501,
+            0.014274556983017385,
+            0.015539331263601823,
+            0.02087745011461084,
+            0.03500638610337015,
+            0.05422485679727848,
+            0.05991634105990845,
+            0.05601764399287755,
+            0.05631574235220229,
+            0.05735194078801988,
+            0.06093079448857055,
+            0.058429765897269094,
+            0.056693955323996355,
+            0.05818778485258359,
+            0.05939930919260047,
+            0.062030219879470064,
+            0.057513056456677855,
+            0.04795954495189569,
+            0.0394369855833678,
+            0.03325613916095425,
+            0.027703636610031536,
+            0.02230333101850918
+          ],
+          "routine_share": {
+            "at_home": 0.20348627641301525,
+            "at_work": 0.1465746901105824,
+            "elsewhere_after_returning_home": 0.0339358605867892,
+            "elsewhere_after_work_before_home": 0.11304141065252443,
+            "elsewhere_before_work": 0.1328757697791328,
+            "elsewhere_between_work": 0.11613146300462414,
+            "elsewhere_no_work_that_day": 0.25393783174817
+          },
+          "share_on_days_without_observed_work": 0.33110878171390346,
+          "share_on_non_working_days": 0.2995313498690786,
+          "users": 99981
         },
-        "meeting_days_mean": 9.496146564482467,
+        "context_share": {
+          "home-home": 0.12659189437487164,
+          "home-other": 0.24221749770545353,
+          "home-work": 0.09944811904520244,
+          "other-other": 0.22633239242038755,
+          "work-other": 0.21962348197391013,
+          "work-work": 0.08578661448017469
+        },
+        "crowding": {
+          "cells_holding_half_of_pair_half_hours": 960,
+          "cells_holding_half_of_person_half_hours": 2109,
+          "people_in_cell_per_pair_half_hour": {
+            "median": 8,
+            "p25": 5,
+            "p75": 14
+          },
+          "people_in_cell_per_person_half_hour": {
+            "median": 5,
+            "p25": 3,
+            "p75": 9
+          },
+          "share_of_pair_half_hours_in_busiest_100_cells": 0.17399768118059963,
+          "share_of_person_half_hours_in_busiest_100_cells": 0.0713952200505272
+        },
+        "hour_of_day_share": [
+          0.015966138049930103,
+          0.014851252207055876,
+          0.013309029933850962,
+          0.012728890070882378,
+          0.013763459305195113,
+          0.01906895900619168,
+          0.033488591985138275,
+          0.05834413906482111,
+          0.06789277821431709,
+          0.05613372487035386,
+          0.05236556090236549,
+          0.05288193047241939,
+          0.06088655498840664,
+          0.05478356815391568,
+          0.05155982891147355,
+          0.05567180531963482,
+          0.05986832453328447,
+          0.06523527389227605,
+          0.06036361971955561,
+          0.050146166039428605,
+          0.04139673091592857,
+          0.03551424213270802,
+          0.030091144728830604,
+          0.023688286582036068
+        ],
+        "meeting_days_mean": 9.474623682787692,
         "meeting_days_median": 7.0,
-        "meeting_hours_mean": 6.3917879429068645,
+        "meeting_hours_mean": 6.374410820071719,
         "meeting_hours_median": 4.0,
-        "meeting_hours_per_meeting_day": 0.6730928065930932,
-        "pair_bins": 72444793,
-        "pairs": 5667021,
-        "partners_among_users_with_at_least_one": {
-          "mean": 113.36195877216672,
-          "median": 92.0,
-          "p90": 221.0
+        "meeting_hours_per_meeting_day": 0.6727877574337806,
+        "pair_weighted": {
+          "context_share_of_pair_half_hours": {
+            "home-home": 0.10380625048696265,
+            "home-other": 0.19859402220655525,
+            "home-work": 0.10558887492426496,
+            "other-other": 0.18724576650887637,
+            "work-other": 0.2606476281695456,
+            "work-work": 0.14411745770379517
+          },
+          "pair_half_hours": 71822756,
+          "routine_share_of_pair_half_hour_sides": {
+            "at_home": 0.25589769905237275,
+            "at_work": 0.32723570925070045,
+            "elsewhere_after_returning_home": 0.022593514790771884,
+            "elsewhere_after_work_before_home": 0.07531929017037442,
+            "elsewhere_before_work": 0.09292556247771945,
+            "elsewhere_between_work": 0.1227325988437425,
+            "elsewhere_no_work_that_day": 0.10329364832505174
+          },
+          "share_of_pair_half_hours_on_non_working_days": 0.18537538436982284
         },
-        "people_in_cell_during_meeting": {
-          "median": 8,
-          "p25": 5,
-          "p75": 14
+        "pairs": 5633678,
+        "partner_counts_by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.00101,
+              "1-4": 0.0103,
+              "100-499": 0.24228,
+              "20-99": 0.62619,
+              "5-19": 0.119,
+              "500+": 0.00122
+            },
+            "edge_share": 0.021705906261316982,
+            "edges": 3763104,
+            "mean": 75.26208,
+            "median": 56.0,
+            "median_among_users_with_at_least_one": 56.0,
+            "p25": 31.0,
+            "p75": 98.0,
+            "p90": 156.0,
+            "p99": 332.0,
+            "share_with_zero": 0.00101,
+            "users_with_at_least_one": 99899,
+            "users_with_zero": 101
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.00019,
+              "1-4": 0.00154,
+              "100-499": 0.45286,
+              "20-99": 0.51123,
+              "5-19": 0.03163,
+              "500+": 0.00255
+            },
+            "edge_share": 0.032495537347477975,
+            "edges": 5633678,
+            "mean": 112.67356,
+            "median": 92.0,
+            "median_among_users_with_at_least_one": 92.0,
+            "p25": 55.0,
+            "p75": 148.0,
+            "p90": 220.0,
+            "p99": 392.00999999999476,
+            "share_with_zero": 0.00019,
+            "users_with_at_least_one": 99981,
+            "users_with_zero": 19
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 1e-05,
+              "1-4": 5e-05,
+              "100-499": 0.76637,
+              "20-99": 0.18476,
+              "5-19": 0.00331,
+              "500+": 0.0455
+            },
+            "edge_share": 0.06368398033719583,
+            "edges": 11040748,
+            "mean": 220.81496,
+            "median": 190.0,
+            "median_among_users_with_at_least_one": 190.0,
+            "p25": 117.0,
+            "p75": 293.0,
+            "p90": 410.0,
+            "p99": 663.0,
+            "share_with_zero": null,
+            "users_with_at_least_one": 99999,
+            "users_with_zero": "<10"
+          }
         },
-        "routine_share_of_person_bins": {
-          "at_home": 0.257501915976211,
-          "at_work": 0.3257059620558237,
-          "elsewhere_after_returning_home": 0.022573789395740285,
-          "elsewhere_after_work_before_home": 0.07502134763501912,
-          "elsewhere_before_work": 0.09259052614036732,
-          "elsewhere_between_work": 0.12220148796615375,
-          "elsewhere_no_work_that_day": 0.10440299001199438,
-          "elsewhere_user_has_no_work_cell": 1.9808186904474972e-06
+        "person_half_hours": 53002736,
+        "routine_share": {
+          "at_home": 0.28531151674887123,
+          "at_work": 0.23394213083641568,
+          "elsewhere_after_returning_home": 0.030039468151229022,
+          "elsewhere_after_work_before_home": 0.08760055329973909,
+          "elsewhere_before_work": 0.10285514317600511,
+          "elsewhere_between_work": 0.11624122573596955,
+          "elsewhere_no_work_that_day": 0.14400607545995361
         },
-        "share_of_pair_bins_in_busiest_100_cells": 0.1729442445918784,
-        "share_of_pair_bins_on_non_working_days": 0.19137897184687933,
-        "share_of_partner_links_held_by_top_1pct_users": 0.04237729134937033,
-        "share_of_person_bins_on_days_without_observed_work": 0.19831704812794482,
+        "share_of_partner_links_held_by_top_1pct_users": 0.042478288606484074,
+        "share_on_days_without_observed_work": 0.2520153299256099,
+        "share_on_non_working_days": 0.250785317950379,
         "users_with_at_least_one": 99981
       },
       "Friends": {
-        "cells_holding_half_of_pair_bins": 12,
-        "context_share_of_pair_bins": {
-          "home-home": 0.04683579589304175,
-          "home-other": 0.09719252163728916,
-          "home-work": 0.08262014900335773,
-          "other-other": 0.18161775158753876,
-          "work-other": 0.3316999250496923,
-          "work-work": 0.2600338568290803
+        "baseline_users_with_this_class": {
+          "hour_of_day_share": [
+            0.01790761661807955,
+            0.0166853570263422,
+            0.015369132871510333,
+            0.014840021421286249,
+            0.015636168388530585,
+            0.02000500609277669,
+            0.03225023911470647,
+            0.052151114526524274,
+            0.05974331128609684,
+            0.05567219266513773,
+            0.05584592215301419,
+            0.05686920159570185,
+            0.06022679868104704,
+            0.05780547224014955,
+            0.056318873004752745,
+            0.057863443806999586,
+            0.059126347291008435,
+            0.061586156809651606,
+            0.057411277933080894,
+            0.048368989414005005,
+            0.040444130113384935,
+            0.03469006624378223,
+            0.029284428571672582,
+            0.02389873213075842
+          ],
+          "routine_share": {
+            "at_home": 0.23139744999602513,
+            "at_work": 0.16305848026374778,
+            "elsewhere_after_returning_home": 0.036689560530866444,
+            "elsewhere_after_work_before_home": 0.10662928224306212,
+            "elsewhere_before_work": 0.12309654105659755,
+            "elsewhere_between_work": 0.12552986516290987,
+            "elsewhere_no_work_that_day": 0.2135988207467911
+          },
+          "share_on_days_without_observed_work": 0.29568834979561887,
+          "share_on_non_working_days": 0.3008305944666232,
+          "users": 42289
         },
-        "meeting_days_mean": 9.891391917254793,
+        "context_share": {
+          "home-home": 0.12486843594842793,
+          "home-other": 0.18484418279201845,
+          "home-work": 0.11956418853348413,
+          "other-other": 0.22905450723354598,
+          "work-other": 0.2146992648468352,
+          "work-work": 0.12696942064568828
+        },
+        "crowding": {
+          "cells_holding_half_of_pair_half_hours": 12,
+          "cells_holding_half_of_person_half_hours": 548,
+          "people_in_cell_per_pair_half_hour": {
+            "median": 47,
+            "p25": 13,
+            "p75": 105
+          },
+          "people_in_cell_per_person_half_hour": {
+            "median": 8,
+            "p25": 5,
+            "p75": 15
+          },
+          "share_of_pair_half_hours_in_busiest_100_cells": 0.7167317362256499,
+          "share_of_person_half_hours_in_busiest_100_cells": 0.2346277328505162
+        },
+        "hour_of_day_share": [
+          0.012992889423279478,
+          0.01189910403033216,
+          0.010358663043050729,
+          0.009522330369984122,
+          0.009869798261852114,
+          0.013648258952661814,
+          0.025144160308470647,
+          0.05518264296049485,
+          0.07403545789349884,
+          0.06041728173147526,
+          0.05640352231389052,
+          0.057944274234408524,
+          0.0668770751878542,
+          0.06041697079823869,
+          0.05685608563971948,
+          0.06024043845317555,
+          0.06418260549303983,
+          0.06966723458622326,
+          0.06196479644988868,
+          0.0476962256902679,
+          0.03780038676985297,
+          0.03134362491253059,
+          0.025737576390466227,
+          0.01979859610534356
+        ],
+        "meeting_days_mean": 9.875290137908346,
         "meeting_days_median": 7.0,
-        "meeting_hours_mean": 6.903340392367155,
+        "meeting_hours_mean": 6.8887230560190575,
         "meeting_hours_median": 4.0,
-        "meeting_hours_per_meeting_day": 0.6979139488270396,
-        "pair_bins": 30381463,
-        "pairs": 2200490,
-        "partners_among_users_with_at_least_one": {
-          "mean": 103.65002355157796,
-          "median": 19.0,
-          "p90": 262.0
+        "meeting_hours_per_meeting_day": 0.6975717128122917,
+        "pair_weighted": {
+          "context_share_of_pair_half_hours": {
+            "home-home": 0.04596278082300014,
+            "home-other": 0.09689228791699812,
+            "home-work": 0.08313545791184246,
+            "other-other": 0.18176097544245773,
+            "work-other": 0.332082653294183,
+            "work-work": 0.26016584461151854
+          },
+          "pair_half_hours": 30236617,
+          "routine_share_of_pair_half_hour_sides": {
+            "at_home": 0.13597665373742043,
+            "at_work": 0.4677749002145313,
+            "elsewhere_after_returning_home": 0.013753357394446608,
+            "elsewhere_after_work_before_home": 0.09086375304485948,
+            "elsewhere_before_work": 0.09059052472702221,
+            "elsewhere_between_work": 0.1313548899997642,
+            "elsewhere_no_work_that_day": 0.06968592088195581
+          },
+          "share_of_pair_half_hours_on_non_working_days": 0.0988300046926546
         },
-        "people_in_cell_during_meeting": {
-          "median": 47,
-          "p25": 13,
-          "p75": 104
+        "pairs": 2194646,
+        "partner_counts_by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.81633,
+              "1-4": 0.06701,
+              "100-499": 0.02157,
+              "20-99": 0.04309,
+              "5-19": 0.04475,
+              "500+": 0.00725
+            },
+            "edge_share": 0.003857413060644084,
+            "edges": 668751,
+            "mean": 13.37502,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 10.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "p90": 8.0,
+            "p99": 383.0,
+            "share_with_zero": 0.81633,
+            "users_with_at_least_one": 18367,
+            "users_with_zero": 81633
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.57711,
+              "1-4": 0.11271,
+              "100-499": 0.064,
+              "20-99": 0.12102,
+              "5-19": 0.10142,
+              "500+": 0.02374
+            },
+            "edge_share": 0.012658906145770692,
+            "edges": 2194646,
+            "mean": 43.89292,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 19.0,
+            "p25": 0.0,
+            "p75": 11.0,
+            "p90": 82.0,
+            "p99": 888.0,
+            "share_with_zero": 0.57711,
+            "users_with_at_least_one": 42289,
+            "users_with_zero": 57711
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 0.22513,
+              "1-4": 0.093,
+              "100-499": 0.24507,
+              "20-99": 0.2401,
+              "5-19": 0.11588,
+              "500+": 0.08082
+            },
+            "edge_share": 0.04916819474792266,
+            "edges": 8524179,
+            "mean": 170.48358,
+            "median": 34.0,
+            "median_among_users_with_at_least_one": 71.0,
+            "p25": 1.0,
+            "p75": 149.0,
+            "p90": 398.0,
+            "p99": 2154.0099999999948,
+            "share_with_zero": 0.22513,
+            "users_with_at_least_one": 77487,
+            "users_with_zero": 22513
+          }
         },
-        "routine_share_of_person_bins": {
-          "at_home": 0.1367421312133652,
-          "at_work": 0.4671938938556053,
-          "elsewhere_after_returning_home": 0.013766766267970703,
-          "elsewhere_after_work_before_home": 0.09067894459197044,
-          "elsewhere_before_work": 0.09026902358191242,
-          "elsewhere_between_work": 0.13123056318913937,
-          "elsewhere_no_work_that_day": 0.07011867730003654
+        "person_half_hours": 12864498,
+        "routine_share": {
+          "at_home": 0.2671892832506951,
+          "at_work": 0.28271876601792,
+          "elsewhere_after_returning_home": 0.027441801460111385,
+          "elsewhere_after_work_before_home": 0.08945020629642914,
+          "elsewhere_before_work": 0.09509659840593858,
+          "elsewhere_between_work": 0.12655534634930954,
+          "elsewhere_no_work_that_day": 0.11154799821959628
         },
-        "share_of_pair_bins_in_busiest_100_cells": 0.7140233832715692,
-        "share_of_pair_bins_on_non_working_days": 0.10203340109065848,
-        "share_of_partner_links_held_by_top_1pct_users": 0.3119998273111898,
-        "share_of_person_bins_on_days_without_observed_work": 0.11134630020944021,
-        "users_with_at_least_one": 42460
+        "share_of_partner_links_held_by_top_1pct_users": 0.3126968996366612,
+        "share_on_days_without_observed_work": 0.19775392712564455,
+        "share_on_non_working_days": 0.2278329088317321,
+        "users_with_at_least_one": 42289
       },
       "Random": {
-        "cells_holding_half_of_pair_bins": 409,
-        "context_share_of_pair_bins": {
-          "home-home": 0.001430975617627546,
-          "home-other": 0.13116524385302292,
-          "home-work": 0.0030406078619580833,
-          "other-other": 0.6436842566828881,
-          "work-other": 0.2175265412447477,
-          "work-work": 0.0031523747397556
+        "baseline_users_with_this_class": {
+          "hour_of_day_share": [
+            0.016596919878363748,
+            0.01555520846211791,
+            0.014481987312719902,
+            0.014275310957383085,
+            0.015540457493469464,
+            0.020879494172915177,
+            0.03500817272398478,
+            0.05422560987025207,
+            0.059917340310815845,
+            0.056018906201656324,
+            0.056316195650119326,
+            0.0573519288994267,
+            0.06093032758455556,
+            0.05842927417004096,
+            0.05669289252024595,
+            0.05818742521073491,
+            0.05939836125872883,
+            0.06202770559309521,
+            0.05751068043387564,
+            0.04795764201922401,
+            0.03943580574701718,
+            0.03325540311883049,
+            0.027703295887337692,
+            0.022303654523089245
+          ],
+          "routine_share": {
+            "at_home": 0.20346723733892524,
+            "at_work": 0.14656225103218343,
+            "elsewhere_after_returning_home": 0.03393209363093692,
+            "elsewhere_after_work_before_home": 0.11303245819059066,
+            "elsewhere_before_work": 0.13286747344486488,
+            "elsewhere_between_work": 0.11612127123142371,
+            "elsewhere_no_work_that_day": 0.25400051967544973
+          },
+          "share_on_days_without_observed_work": 0.3311642294708074,
+          "share_on_non_working_days": 0.2995308721675269,
+          "users": 100000
         },
-        "meeting_days_mean": 1.27336942048903,
+        "context_share": {
+          "home-home": 0.003642814685873893,
+          "home-other": 0.21690126947275853,
+          "home-work": 0.005222270397066452,
+          "other-other": 0.5617221532533248,
+          "work-other": 0.20944464811656843,
+          "work-work": 0.0030668440744078653
+        },
+        "crowding": {
+          "cells_holding_half_of_pair_half_hours": 408,
+          "cells_holding_half_of_person_half_hours": 2168,
+          "people_in_cell_per_pair_half_hour": {
+            "median": 12,
+            "p25": 7,
+            "p75": 31
+          },
+          "people_in_cell_per_person_half_hour": {
+            "median": 6,
+            "p25": 4,
+            "p75": 9
+          },
+          "share_of_pair_half_hours_in_busiest_100_cells": 0.3462030361496587,
+          "share_of_person_half_hours_in_busiest_100_cells": 0.0744172734457801
+        },
+        "hour_of_day_share": [
+          0.006198715419785205,
+          0.004963390518508294,
+          0.004267360360597428,
+          0.004321090171985568,
+          0.005719383555493347,
+          0.012000587930589788,
+          0.03146576717313819,
+          0.058287604545311664,
+          0.0657032528370825,
+          0.06197610874115173,
+          0.0635825251506201,
+          0.06517207260072458,
+          0.06925829003121807,
+          0.06667870873158839,
+          0.06436178660044546,
+          0.06580038374194783,
+          0.0669108297080856,
+          0.07118933791663898,
+          0.06518672734918561,
+          0.05100959569891196,
+          0.03775024806841456,
+          0.027670776071450257,
+          0.018860328497769765,
+          0.011665128579355118
+        ],
+        "meeting_days_mean": 1.2729442785036131,
         "meeting_days_median": 1.0,
-        "meeting_hours_mean": 0.6644496052027989,
+        "meeting_hours_mean": 0.6642354083390735,
         "meeting_hours_median": 0.5,
-        "meeting_hours_per_meeting_day": 0.5218042733801641,
-        "pair_bins": 212469029,
-        "pairs": 159883479,
-        "partners_among_users_with_at_least_one": {
-          "mean": 3197.66958,
-          "median": 2570.0,
-          "p90": 6416.0
+        "meeting_hours_per_meeting_day": 0.5218102783885431,
+        "pair_weighted": {
+          "context_share_of_pair_half_hours": {
+            "home-home": 0.0014375012012577694,
+            "home-other": 0.1310080736405011,
+            "home-work": 0.0030537740788878025,
+            "other-other": 0.6437647521291474,
+            "work-other": 0.21757554183161976,
+            "work-work": 0.003160357118586111
+          },
+          "pair_half_hours": 212069388,
+          "routine_share_of_pair_half_hour_sides": {
+            "at_home": 0.06846842506095221,
+            "at_work": 0.11347501507383989,
+            "elsewhere_after_returning_home": 0.03226884164913042,
+            "elsewhere_after_work_before_home": 0.1671592884494956,
+            "elsewhere_before_work": 0.15018667144925227,
+            "elsewhere_between_work": 0.12328652544609597,
+            "elsewhere_no_work_that_day": 0.34514989263796997
+          },
+          "share_of_pair_half_hours_on_non_working_days": 0.27806501709713993
         },
-        "people_in_cell_during_meeting": {
-          "median": 12,
-          "p25": 7,
-          "p75": 31
+        "pairs": 159634209,
+        "partner_counts_by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.0,
+              "1-4": 0.0,
+              "100-499": 0.00793,
+              "20-99": 7e-05,
+              "5-19": 0.0,
+              "500+": 0.992
+            },
+            "edge_share": 0.9679848922761549,
+            "edges": 167817357,
+            "mean": 3356.34714,
+            "median": 2638.0,
+            "median_among_users_with_at_least_one": 2638.0,
+            "p25": 1751.0,
+            "p75": 4197.25,
+            "p90": 6686.100000000006,
+            "p99": 11320.029999999984,
+            "share_with_zero": 0.0,
+            "users_with_at_least_one": 100000,
+            "users_with_zero": 0
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.0,
+              "1-4": 0.0,
+              "100-499": 0.01064,
+              "20-99": 7e-05,
+              "5-19": 0.0,
+              "500+": 0.98929
+            },
+            "edge_share": 0.9207837935527384,
+            "edges": 159634209,
+            "mean": 3192.68418,
+            "median": 2565.0,
+            "median_among_users_with_at_least_one": 2565.0,
+            "p25": 1683.0,
+            "p75": 4131.0,
+            "p90": 6407.0,
+            "p99": 9535.01999999999,
+            "share_with_zero": 0.0,
+            "users_with_at_least_one": 100000,
+            "users_with_zero": 0
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 0.0,
+              "1-4": 0.0,
+              "100-499": 0.01895,
+              "20-99": 7e-05,
+              "5-19": 0.0,
+              "500+": 0.98098
+            },
+            "edge_share": 0.7925745172066149,
+            "edges": 137406856,
+            "mean": 2748.13712,
+            "median": 2328.0,
+            "median_among_users_with_at_least_one": 2328.0,
+            "p25": 1459.0,
+            "p75": 3825.0,
+            "p90": 5167.0,
+            "p99": 7230.009999999995,
+            "share_with_zero": 0.0,
+            "users_with_at_least_one": 100000,
+            "users_with_zero": 0
+          }
         },
-        "routine_share_of_person_bins": {
-          "at_home": 0.06853390147511805,
-          "at_work": 0.1134359492931085,
-          "elsewhere_after_returning_home": 0.03219491815910732,
-          "elsewhere_after_work_before_home": 0.16703880639469576,
-          "elsewhere_before_work": 0.1501134219425458,
-          "elsewhere_between_work": 0.12330115651820482,
-          "elsewhere_no_work_that_day": 0.3453764924957604,
-          "elsewhere_user_has_no_work_cell": 5.35372145932855e-06
+        "person_half_hours": 78131672,
+        "routine_share": {
+          "at_home": 0.13991002266020877,
+          "at_work": 0.13911519773952874,
+          "elsewhere_after_returning_home": 0.03374342225774971,
+          "elsewhere_after_work_before_home": 0.13226181822910432,
+          "elsewhere_before_work": 0.13970288515008356,
+          "elsewhere_between_work": 0.1263700461958628,
+          "elsewhere_no_work_that_day": 0.28888380886050924
         },
-        "share_of_pair_bins_in_busiest_100_cells": 0.3458543927359879,
-        "share_of_pair_bins_on_non_working_days": 0.27987892296528544,
-        "share_of_partner_links_held_by_top_1pct_users": 0.034883388420638504,
-        "share_of_person_bins_on_days_without_observed_work": 0.37408325050518304,
+        "share_of_partner_links_held_by_top_1pct_users": 0.034903862617567144,
+        "share_on_days_without_observed_work": 0.34551102400573225,
+        "share_on_non_working_days": 0.2940698235665557,
         "users_with_at_least_one": 100000
       }
     },
-    "total_pair_bins": 328551624
+    "p_rnd": 0.001,
+    "rows_withheld_fewer_than_10_users": {
+      "meeting_days_by_context": 0,
+      "meetings_by_cell_occupancy": 0,
+      "meetings_by_hour_context": 11,
+      "meetings_by_routine": 103,
+      "meetings_by_routine_baselines": 168
+    },
+    "total_pair_half_hours": 327374420,
+    "unit": "person half hours unless the key says pair"
   },
   "motifs": {
-    "all_cells_share_more_than_6_places": 0.6782023365107727,
-    "all_cells_user_days": 7109918,
-    "annotated_patterns_published": 3120,
-    "friend_copresence_share_at_motif_nodes": 0.5497394787672049,
+    "all_cells_share_more_than_6_places": 0.6833999745780649,
+    "all_cells_user_days": 7025429,
+    "all_observed_user_days": 7063787,
+    "annotated_patterns_published": 3085,
+    "friend_copresence_share_at_motif_nodes": 0.5479896689322817,
     "min_dwell_minutes": 60,
+    "p_rnd": 0.001,
     "rebuilt_motif_ids_match_fastmob": true,
-    "share_user_days_in_withheld_rare_patterns": 0.008911890111837557,
-    "share_user_days_meeting_a_bridge": 0.9783216163574326,
-    "share_user_days_meeting_a_friend": 0.36393614238340943,
-    "share_user_days_meeting_a_friend_among_users_with_friends": 0.7860903980960272,
+    "share_of_all_observed_user_days_in_withheld_rare_patterns": 0.005366668049305564,
+    "share_of_all_observed_user_days_meeting_a_bridge": 0.9450350074259034,
+    "share_of_all_observed_user_days_meeting_a_friend": 0.3099234164337062,
+    "share_of_all_observed_user_days_meeting_a_friend_among_users_with_friends": 0.7290862115130742,
+    "share_of_user_days_with_a_motif_meeting_a_friend": 0.3631912966366689,
     "subsets": {
       "all": {
-        "mean_places": 2.1760047176585258,
-        "share_home_only": 0.19082472765699107,
-        "share_more_than_6_places": 0.000299436875345651,
-        "share_three_places": 0.2131268989503962,
-        "share_two_places": 0.5269792859723226,
-        "user_days": 4254653
+        "all_observed_user_days": 7063787,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.1127776078185823,
+          "share_more_than_6_places": 0.0001802149470248749,
+          "share_no_home_stop_in_period": 0.03350256739055127,
+          "share_no_stop_observed": 0.3711953658851831,
+          "share_three_places": 0.12731003921833997,
+          "share_two_places": 0.31386691019986873
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.18944602097412017,
+          "share_more_than_6_places": 0.00030272857612696243,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.21385788213180845,
+          "share_two_places": 0.527239745574824
+        },
+        "user_days_with_a_motif": 4205087
       },
       "friend_met": {
-        "mean_places": 2.214755409055154,
-        "share_home_only": 0.1887896193673301,
-        "share_more_than_6_places": 0.0003564919640769764,
-        "share_three_places": 0.22810900387620428,
-        "share_two_places": 0.5044877946709618,
-        "user_days": 1548422
+        "all_observed_user_days": 2189233,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.13086775139969112,
+          "share_more_than_6_places": 0.000251686321191029,
+          "share_no_home_stop_in_period": 0.0313589279898485,
+          "share_no_stop_observed": 0.27102186016746505,
+          "share_three_places": 0.15963581765851328,
+          "share_two_places": 0.3520091283111482
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.1875919544331613,
+          "share_more_than_6_places": 0.0003607789420337587,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.22882944584747367,
+          "share_two_places": 0.5045863450081224
+        },
+        "user_days_with_a_motif": 1527251
       },
       "non_working_day": {
-        "mean_places": 2.0831874718961245,
-        "share_home_only": 0.23119242189445205,
-        "share_more_than_6_places": 0.00024527018740872045,
-        "share_three_places": 0.18575797778446695,
-        "share_two_places": 0.5253040792891625,
-        "user_days": 1345455
+        "all_observed_user_days": 2344339,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.12620231118451725,
+          "share_more_than_6_places": 0.0001399115059724724,
+          "share_no_home_stop_in_period": 0.02490680741991666,
+          "share_no_stop_observed": 0.4199819224096856,
+          "share_three_places": 0.1040553435318015,
+          "share_two_places": 0.2923024357825383
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.22734597181890762,
+          "share_more_than_6_places": 0.00025204227240698066,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.1874495243086319,
+          "share_two_places": 0.5265654860381644
+        },
+        "user_days_with_a_motif": 1301369
       },
       "user_has_friend_but_not_met": {
-        "mean_places": 2.0962919540339002,
-        "share_home_only": 0.21705501787095885,
-        "share_more_than_6_places": 0.0002776762532217565,
-        "share_three_places": 0.18714667476753513,
-        "share_two_places": 0.5390669128571225,
-        "user_days": 421354
+        "all_observed_user_days": 813475,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.10866345001382956,
+          "share_more_than_6_places": 0.00014259811303359046,
+          "share_no_home_stop_in_period": 0.02531116506346231,
+          "share_no_stop_observed": 0.46680229877992563,
+          "share_three_places": 0.09556163373182949,
+          "share_two_places": 0.2745579151172439
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.21395221624918614,
+          "share_more_than_6_places": 0.00028076765750218444,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.18815547751075268,
+          "share_two_places": 0.5405890795903696
+        },
+        "user_days_with_a_motif": 413153
       },
       "user_has_no_friend": {
-        "mean_places": 2.1644438628425076,
-        "share_home_only": 0.1873667597861942,
-        "share_more_than_6_places": 0.00026478449386991074,
-        "share_three_places": 0.20776479434122713,
-        "share_two_places": 0.5399923059315666,
-        "user_days": 2284877
+        "all_observed_user_days": 4061079,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.10384974042612813,
+          "share_more_than_6_places": 0.00014922142612837624,
+          "share_no_home_stop_in_period": 0.0362989737456474,
+          "share_no_stop_observed": 0.40604553617400696,
+          "share_three_places": 0.11624349095400507,
+          "share_two_places": 0.30117931712237067
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.18622562186407546,
+          "share_more_than_6_places": 0.0002675871192568673,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.20845036590109964,
+          "share_two_places": 0.5400813270554864
+        },
+        "user_days_with_a_motif": 2264683
       },
       "well_observed": {
-        "mean_places": 2.6526765883739185,
-        "share_home_only": 0.10126940051524637,
-        "share_more_than_6_places": 0.0012050424629463765,
-        "share_three_places": 0.3276961154090747,
-        "share_two_places": 0.38512851558247857,
-        "user_days": 1047266
+        "all_observed_user_days": 1135050,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.09201092462887098,
+          "share_more_than_6_places": 0.001110964274701555,
+          "share_no_home_stop_in_period": 0.026353905114312143,
+          "share_no_stop_observed": 0.060810536980749744,
+          "share_three_places": 0.2995982555834545,
+          "share_two_places": 0.35078983304700234
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.1007968235155591,
+          "share_more_than_6_places": 0.0012170475449612688,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.3282061626423347,
+          "share_two_places": 0.38428589904199734
+        },
+        "user_days_with_a_motif": 1036114
       },
       "well_observed_friend_met": {
-        "mean_places": 2.6585832553221196,
-        "share_home_only": 0.10420390796126372,
-        "share_more_than_6_places": 0.0012542829872992404,
-        "share_three_places": 0.32751892296459395,
-        "share_two_places": 0.37865613191028674,
-        "user_days": 436903
+        "all_observed_user_days": 457020,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.09769375519670911,
+          "share_more_than_6_places": 0.0011968841626187037,
+          "share_no_home_stop_in_period": 0.01868627193558269,
+          "share_no_stop_observed": 0.0388823246247429,
+          "share_three_places": 0.3092753052382828,
+          "share_two_places": 0.3558990853791957
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.10366139629913398,
+          "share_more_than_6_places": 0.00126999605302872,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.3281674444521836,
+          "share_two_places": 0.3776392468250099
+        },
+        "user_days_with_a_motif": 430710
       },
       "well_observed_friend_not_met": {
-        "mean_places": 2.6512422160878217,
-        "share_home_only": 0.10528343069910766,
-        "share_more_than_6_places": 0.0015022148038775116,
-        "share_three_places": 0.32269371509276495,
-        "share_two_places": 0.383937857097002,
-        "user_days": 77885
+        "all_observed_user_days": 81896,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.09683012601348051,
+          "share_more_than_6_places": 0.00141643059490085,
+          "share_no_home_stop_in_period": 0.019024128162547622,
+          "share_no_stop_observed": 0.050161180033212856,
+          "share_three_places": 0.3015287681938068,
+          "share_two_places": 0.3557560808830712
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.10402728584546767,
+          "share_more_than_6_places": 0.0015217106126197036,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.32394070575888756,
+          "share_two_places": 0.38219860947133677
+        },
+        "user_days_with_a_motif": 76230
       },
       "working_day": {
-        "mean_places": 2.218931128097847,
-        "share_home_only": 0.172155350031177,
-        "share_more_than_6_places": 0.0003244880547834833,
-        "share_three_places": 0.2257845633057633,
-        "share_two_places": 0.5277540408043729,
-        "user_days": 2909198
+        "all_observed_user_days": 4719448,
+        "of_all_observed_user_days": {
+          "share_home_only": 0.10610901952940259,
+          "share_more_than_6_places": 0.0002002352817532898,
+          "share_no_home_stop_in_period": 0.03777242592777799,
+          "share_no_stop_observed": 0.3469611276573023,
+          "share_three_places": 0.13886157872700367,
+          "share_two_places": 0.32457884905183826
+        },
+        "of_user_days_with_a_motif": {
+          "share_home_only": 0.17246027334610317,
+          "share_more_than_6_places": 0.0003254448262537891,
+          "share_no_home_stop_in_period": 0.0,
+          "share_no_stop_observed": 0.0,
+          "share_three_places": 0.22569340411155628,
+          "share_two_places": 0.5275419307246778
+        },
+        "user_days_with_a_motif": 2903718
       }
     },
-    "user_days_with_a_stop": 4254653,
-    "users_excluded_no_home_stop": 6992,
-    "users_without_home_cell": 555
+    "user_days_with_a_motif": 4205087,
+    "users_without_any_motif": 7227,
+    "users_without_home_cell": 569
   },
   "places": {
     "median_support_days": {
@@ -308,54 +1095,59 @@
     },
     "merged_stay_input_comparison": {
       "home": {
-        "share_same_cell_when_both": 0.982119152017378,
-        "users_labelled_30min_input": 99445,
-        "users_labelled_merged_input": 99436
+        "share_same_cell_when_both": 0.9817243668403371,
+        "users_without_label_30min_input": 569,
+        "users_without_label_merged_input": 578
       },
       "work": {
-        "share_same_cell_when_both": 0.9800794023820715,
-        "users_labelled_30min_input": 99997,
-        "users_labelled_merged_input": 99997
+        "share_same_cell_when_both": 0.9797093912817385,
+        "users_without_label_30min_input": "<10",
+        "users_without_label_merged_input": "<10"
       }
     },
     "night_pings_relative_to_home_cell": {
-      "same_cell": 0.4480015554017038,
-      "within_one_cell": 0.7156114115543105
+      "same_cell": 0.44771236975496403,
+      "within_one_cell": 0.7150252362801359
     },
     "share_of_observed_time": {
-      "home": 0.20503323727245687,
-      "other": 0.6487200921144383,
-      "work": 0.14624667061310478
+      "home": 0.20346723733892524,
+      "other": 0.6499705116288913,
+      "work": 0.14656225103218343
     },
     "users": 100000,
-    "users_with_home": 99445,
-    "users_with_weak_work": 713,
-    "users_with_work": 99997,
+    "users_with_weak_work": 718,
+    "users_without_home": 569,
+    "users_without_work": "<10",
     "weak_work_definition_days": 5
   },
   "recast": {
     "aggregate_graph": {
       "observed": {
-        "days": 75,
-        "edges": 173659480,
-        "mean_clustering": 0.17125800827595303,
-        "mean_degree": 3473.1896,
-        "median_degree": 2723.0,
+        "days": 74,
+        "edges": 173367744,
+        "mean_clustering": 0.17102579933390968,
+        "mean_degree": 3467.35488,
+        "median_degree": 2716.0,
         "nodes_with_edges": 100000
       },
       "random_replica_0": {
-        "days": 75,
-        "edges": 270843197,
-        "mean_clustering": 0.12618037694927955,
-        "mean_degree": 5416.86394,
-        "median_degree": 4365.0,
+        "days": 74,
+        "edges": 269962057,
+        "mean_clustering": 0.12615211002948593,
+        "mean_degree": 5399.24114,
+        "median_degree": 4347.0,
         "nodes_with_edges": 100000
       }
     },
     "edges_by_class": {
       "Acquaintances": {
-        "edges": 5908490,
-        "meeting_days_mean": 2.118003246176265,
+        "edges": 5905211,
+        "edges_by_p_rnd": {
+          "0.0001": 1118532,
+          "0.001": 5905211,
+          "0.01": 16395961
+        },
+        "meeting_days_mean": 2.117437971310424,
         "meeting_days_quantiles": {
           "0.25": 1.0,
           "0.5": 2.0,
@@ -363,37 +1155,47 @@
           "0.9": 4.0,
           "0.99": 4.0
         },
-        "overlap_mean": 0.23314112424850464,
+        "overlap_mean": 0.23308515548706055,
         "overlap_quantiles": {
-          "0.25": 0.21545614302158356,
-          "0.5": 0.22763479501008987,
-          "0.75": 0.24535751342773438,
-          "0.9": 0.2646685600280762,
-          "0.99": 0.3030263769626621
+          "0.25": 0.2153935730457306,
+          "0.5": 0.22758100926876068,
+          "0.75": 0.24531301856040955,
+          "0.9": 0.2646239697933197,
+          "0.99": 0.3029504716396332
         }
       },
       "Bridges": {
-        "edges": 5667021,
-        "meeting_days_mean": 9.496146564482467,
+        "edges": 5633678,
+        "edges_by_p_rnd": {
+          "0.0001": 3763104,
+          "0.001": 5633678,
+          "0.01": 11040748
+        },
+        "meeting_days_mean": 9.474623682787692,
         "meeting_days_quantiles": {
           "0.25": 5.0,
           "0.5": 7.0,
           "0.75": 11.0,
-          "0.9": 18.0,
+          "0.9": 17.0,
           "0.99": 36.0
         },
-        "overlap_mean": 0.1252633035182953,
+        "overlap_mean": 0.1251818686723709,
         "overlap_quantiles": {
-          "0.25": 0.09306207299232483,
-          "0.5": 0.12402255088090897,
-          "0.75": 0.15839242935180664,
-          "0.9": 0.1848377287387848,
-          "0.99": 0.20358129739761352
+          "0.25": 0.09297912567853928,
+          "0.5": 0.12393538653850555,
+          "0.75": 0.15830691158771515,
+          "0.9": 0.18475781381130219,
+          "0.99": 0.20350272953510284
         }
       },
       "Friends": {
-        "edges": 2200490,
-        "meeting_days_mean": 9.891391917254793,
+        "edges": 2194646,
+        "edges_by_p_rnd": {
+          "0.0001": 668751,
+          "0.001": 2194646,
+          "0.01": 8524179
+        },
+        "meeting_days_mean": 9.875290137908346,
         "meeting_days_quantiles": {
           "0.25": 6.0,
           "0.5": 7.0,
@@ -401,18 +1203,23 @@
           "0.9": 18.0,
           "0.99": 37.0
         },
-        "overlap_mean": 0.2596755921840668,
+        "overlap_mean": 0.2596769630908966,
         "overlap_quantiles": {
-          "0.25": 0.22809237241744995,
-          "0.5": 0.2523839771747589,
-          "0.75": 0.28270237147808075,
-          "0.9": 0.3139301538467407,
-          "0.99": 0.3813547423481941
+          "0.25": 0.22807099297642708,
+          "0.5": 0.2523976117372513,
+          "0.75": 0.2827290669083595,
+          "0.9": 0.3139633685350418,
+          "0.99": 0.3813969656825066
         }
       },
       "Random": {
-        "edges": 159883479,
-        "meeting_days_mean": 1.27336942048903,
+        "edges": 159634209,
+        "edges_by_p_rnd": {
+          "0.0001": 167817357,
+          "0.001": 159634209,
+          "0.01": 137406856
+        },
+        "meeting_days_mean": 1.2729442785036131,
         "meeting_days_quantiles": {
           "0.25": 1.0,
           "0.5": 1.0,
@@ -420,118 +1227,416 @@
           "0.9": 2.0,
           "0.99": 4.0
         },
-        "overlap_mean": 0.0782952606678009,
+        "overlap_mean": 0.07820673286914825,
         "overlap_quantiles": {
-          "0.25": 0.04136156663298607,
-          "0.5": 0.06973451375961304,
-          "0.75": 0.1078774631023407,
-          "0.9": 0.1483721286058426,
-          "0.99": 0.196929931640625
+          "0.25": 0.04129353165626526,
+          "0.5": 0.06962425261735916,
+          "0.75": 0.10775516927242279,
+          "0.9": 0.14827096462249756,
+          "0.99": 0.19685989618301392
         }
       }
     },
     "friend_or_bridge_min_days": 5,
     "mean_daily_clustering": {
-      "observed": 0.18374376478719756,
-      "random_replica_0": 0.004826558288860444
+      "observed": 0.18289372866515982,
+      "random_replica_0": 0.004880588259157786
     },
     "mean_daily_degree": {
-      "observed": 77.78285466666665,
-      "random_replica_0": 77.7858184
+      "observed": 78.58354486486486,
+      "random_replica_0": 78.57781162162163
     },
-    "mean_meeting_days_null": 1.0769987766107445,
-    "mean_meeting_days_observed": 1.6796417045588297,
-    "mean_overlap_null": 0.05395542085170746,
-    "mean_overlap_observed": 0.08739467710256577,
+    "mean_meeting_days_null": 1.076971187099957,
+    "mean_meeting_days_observed": 1.6771234907457757,
+    "mean_overlap_null": 0.05389215052127838,
+    "mean_overlap_observed": 0.08730585873126984,
     "min_minutes_for_encounter": 30,
-    "null_edges_pooled": 1354137281,
+    "null_edges_pooled": 1349831150,
     "null_replica_mean_degree": [
-      5416.86394,
-      5416.66694,
-      5417.1265,
-      5415.81354,
-      5416.2747
+      5399.24114,
+      5399.04554,
+      5399.99532,
+      5399.04292,
+      5399.29808
     ],
-    "observed_edge_day_instances": 291685705,
-    "observed_edges": 173659480,
-    "overlap_threshold": 0.20576782524585724,
+    "observed_edge_day_instances": 290759116,
+    "observed_edges": 173367744,
+    "overlap_threshold": 0.20569781959056854,
     "p_rnd": 0.001,
+    "pairs_withheld_from_joint_table": 4172,
     "partners_per_user": {
       "Acquaintances": {
-        "class": "Acquaintances",
-        "edge_share": 0.034023423310953135,
-        "edges": 5908490,
-        "max": 4448,
-        "mean_per_user": 118.1698,
+        "by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.86198,
+              "1-4": 0.0349,
+              "100-499": 0.02777,
+              "20-99": 0.03299,
+              "5-19": 0.02726,
+              "500+": 0.0151
+            },
+            "edge_share": 0.006451788401884032,
+            "edges": 1118532,
+            "mean": 22.37064,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 28.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "p90": 5.0,
+            "p99": 709.0099999999948,
+            "share_with_zero": 0.86198,
+            "users_with_at_least_one": 13802,
+            "users_with_zero": 86198
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.6608,
+              "1-4": 0.07243,
+              "100-499": 0.07437,
+              "20-99": 0.0768,
+              "5-19": 0.05871,
+              "500+": 0.05689
+            },
+            "edge_share": 0.03406176295401295,
+            "edges": 5905211,
+            "mean": 118.10422,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 45.0,
+            "p25": 0.0,
+            "p75": 7.0,
+            "p90": 187.10000000000582,
+            "p99": 2519.0,
+            "share_with_zero": 0.6608,
+            "users_with_at_least_one": 33920,
+            "users_with_zero": 66080
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 0.30166,
+              "1-4": 0.09717,
+              "100-499": 0.19406,
+              "20-99": 0.16399,
+              "5-19": 0.1037,
+              "500+": 0.13942
+            },
+            "edge_share": 0.09457330770826665,
+            "edges": 16395961,
+            "mean": 327.91922,
+            "median": 19.0,
+            "median_among_users_with_at_least_one": 87.0,
+            "p25": 0.0,
+            "p75": 193.0,
+            "p90": 823.0,
+            "p99": 3797.0,
+            "share_with_zero": 0.30166,
+            "users_with_at_least_one": 69834,
+            "users_with_zero": 30166
+          }
+        },
+        "distribution_share_of_users": {
+          "0": 0.6608,
+          "1-4": 0.07243,
+          "100-499": 0.07437,
+          "20-99": 0.0768,
+          "5-19": 0.05871,
+          "500+": 0.05689
+        },
+        "edge_share": 0.03406176295401295,
+        "edges": 5905211,
+        "mean": 118.10422,
         "median": 0.0,
-        "overlap_threshold": 0.20576782524585724,
+        "median_among_users_with_at_least_one": 45.0,
         "p25": 0.0,
         "p75": 7.0,
-        "p90": 189.0,
-        "p99": 2518.0,
-        "p_rnd": 0.001,
-        "persistence_threshold_days": 4,
-        "share_with_zero": 0.65963,
-        "users_with_zero": 65963
+        "p90": 187.10000000000582,
+        "p99": 2519.0,
+        "share_with_zero": 0.6608,
+        "users_with_at_least_one": 33920,
+        "users_with_zero": 66080
       },
       "Bridges": {
-        "class": "Bridges",
-        "edge_share": 0.032632949263696975,
-        "edges": 5667021,
-        "max": 1651,
-        "mean_per_user": 113.34042,
+        "by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.00101,
+              "1-4": 0.0103,
+              "100-499": 0.24228,
+              "20-99": 0.62619,
+              "5-19": 0.119,
+              "500+": 0.00122
+            },
+            "edge_share": 0.021705906261316982,
+            "edges": 3763104,
+            "mean": 75.26208,
+            "median": 56.0,
+            "median_among_users_with_at_least_one": 56.0,
+            "p25": 31.0,
+            "p75": 98.0,
+            "p90": 156.0,
+            "p99": 332.0,
+            "share_with_zero": 0.00101,
+            "users_with_at_least_one": 99899,
+            "users_with_zero": 101
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.00019,
+              "1-4": 0.00154,
+              "100-499": 0.45286,
+              "20-99": 0.51123,
+              "5-19": 0.03163,
+              "500+": 0.00255
+            },
+            "edge_share": 0.032495537347477975,
+            "edges": 5633678,
+            "mean": 112.67356,
+            "median": 92.0,
+            "median_among_users_with_at_least_one": 92.0,
+            "p25": 55.0,
+            "p75": 148.0,
+            "p90": 220.0,
+            "p99": 392.00999999999476,
+            "share_with_zero": 0.00019,
+            "users_with_at_least_one": 99981,
+            "users_with_zero": 19
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 1e-05,
+              "1-4": 5e-05,
+              "100-499": 0.76637,
+              "20-99": 0.18476,
+              "5-19": 0.00331,
+              "500+": 0.0455
+            },
+            "edge_share": 0.06368398033719583,
+            "edges": 11040748,
+            "mean": 220.81496,
+            "median": 190.0,
+            "median_among_users_with_at_least_one": 190.0,
+            "p25": 117.0,
+            "p75": 293.0,
+            "p90": 410.0,
+            "p99": 663.0,
+            "share_with_zero": null,
+            "users_with_at_least_one": 99999,
+            "users_with_zero": "<10"
+          }
+        },
+        "distribution_share_of_users": {
+          "0": 0.00019,
+          "1-4": 0.00154,
+          "100-499": 0.45286,
+          "20-99": 0.51123,
+          "5-19": 0.03163,
+          "500+": 0.00255
+        },
+        "edge_share": 0.032495537347477975,
+        "edges": 5633678,
+        "mean": 112.67356,
         "median": 92.0,
-        "overlap_threshold": 0.20576782524585724,
+        "median_among_users_with_at_least_one": 92.0,
         "p25": 55.0,
-        "p75": 149.0,
-        "p90": 221.0,
-        "p99": 394.0,
-        "p_rnd": 0.001,
-        "persistence_threshold_days": 4,
+        "p75": 148.0,
+        "p90": 220.0,
+        "p99": 392.00999999999476,
         "share_with_zero": 0.00019,
+        "users_with_at_least_one": 99981,
         "users_with_zero": 19
       },
       "Friends": {
-        "class": "Friends",
-        "edge_share": 0.012671292117193948,
-        "edges": 2200490,
-        "max": 3203,
-        "mean_per_user": 44.0098,
+        "by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.81633,
+              "1-4": 0.06701,
+              "100-499": 0.02157,
+              "20-99": 0.04309,
+              "5-19": 0.04475,
+              "500+": 0.00725
+            },
+            "edge_share": 0.003857413060644084,
+            "edges": 668751,
+            "mean": 13.37502,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 10.0,
+            "p25": 0.0,
+            "p75": 0.0,
+            "p90": 8.0,
+            "p99": 383.0,
+            "share_with_zero": 0.81633,
+            "users_with_at_least_one": 18367,
+            "users_with_zero": 81633
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.57711,
+              "1-4": 0.11271,
+              "100-499": 0.064,
+              "20-99": 0.12102,
+              "5-19": 0.10142,
+              "500+": 0.02374
+            },
+            "edge_share": 0.012658906145770692,
+            "edges": 2194646,
+            "mean": 43.89292,
+            "median": 0.0,
+            "median_among_users_with_at_least_one": 19.0,
+            "p25": 0.0,
+            "p75": 11.0,
+            "p90": 82.0,
+            "p99": 888.0,
+            "share_with_zero": 0.57711,
+            "users_with_at_least_one": 42289,
+            "users_with_zero": 57711
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 0.22513,
+              "1-4": 0.093,
+              "100-499": 0.24507,
+              "20-99": 0.2401,
+              "5-19": 0.11588,
+              "500+": 0.08082
+            },
+            "edge_share": 0.04916819474792266,
+            "edges": 8524179,
+            "mean": 170.48358,
+            "median": 34.0,
+            "median_among_users_with_at_least_one": 71.0,
+            "p25": 1.0,
+            "p75": 149.0,
+            "p90": 398.0,
+            "p99": 2154.0099999999948,
+            "share_with_zero": 0.22513,
+            "users_with_at_least_one": 77487,
+            "users_with_zero": 22513
+          }
+        },
+        "distribution_share_of_users": {
+          "0": 0.57711,
+          "1-4": 0.11271,
+          "100-499": 0.064,
+          "20-99": 0.12102,
+          "5-19": 0.10142,
+          "500+": 0.02374
+        },
+        "edge_share": 0.012658906145770692,
+        "edges": 2194646,
+        "mean": 43.89292,
         "median": 0.0,
-        "overlap_threshold": 0.20576782524585724,
+        "median_among_users_with_at_least_one": 19.0,
         "p25": 0.0,
         "p75": 11.0,
-        "p90": 83.0,
-        "p99": 888.0099999999948,
-        "p_rnd": 0.001,
-        "persistence_threshold_days": 4,
-        "share_with_zero": 0.5754,
-        "users_with_zero": 57540
+        "p90": 82.0,
+        "p99": 888.0,
+        "share_with_zero": 0.57711,
+        "users_with_at_least_one": 42289,
+        "users_with_zero": 57711
       },
       "Random": {
-        "class": "Random",
-        "edge_share": 0.920672335308156,
-        "edges": 159883479,
-        "max": 20962,
-        "mean_per_user": 3197.66958,
-        "median": 2570.0,
-        "overlap_threshold": 0.20576782524585724,
-        "p25": 1686.0,
-        "p75": 4138.0,
-        "p90": 6416.0,
-        "p99": 9546.029999999984,
-        "p_rnd": 0.001,
-        "persistence_threshold_days": 4,
+        "by_p_rnd": {
+          "0.0001": {
+            "distribution_share_of_users": {
+              "0": 0.0,
+              "1-4": 0.0,
+              "100-499": 0.00793,
+              "20-99": 7e-05,
+              "5-19": 0.0,
+              "500+": 0.992
+            },
+            "edge_share": 0.9679848922761549,
+            "edges": 167817357,
+            "mean": 3356.34714,
+            "median": 2638.0,
+            "median_among_users_with_at_least_one": 2638.0,
+            "p25": 1751.0,
+            "p75": 4197.25,
+            "p90": 6686.100000000006,
+            "p99": 11320.029999999984,
+            "share_with_zero": 0.0,
+            "users_with_at_least_one": 100000,
+            "users_with_zero": 0
+          },
+          "0.001": {
+            "distribution_share_of_users": {
+              "0": 0.0,
+              "1-4": 0.0,
+              "100-499": 0.01064,
+              "20-99": 7e-05,
+              "5-19": 0.0,
+              "500+": 0.98929
+            },
+            "edge_share": 0.9207837935527384,
+            "edges": 159634209,
+            "mean": 3192.68418,
+            "median": 2565.0,
+            "median_among_users_with_at_least_one": 2565.0,
+            "p25": 1683.0,
+            "p75": 4131.0,
+            "p90": 6407.0,
+            "p99": 9535.01999999999,
+            "share_with_zero": 0.0,
+            "users_with_at_least_one": 100000,
+            "users_with_zero": 0
+          },
+          "0.01": {
+            "distribution_share_of_users": {
+              "0": 0.0,
+              "1-4": 0.0,
+              "100-499": 0.01895,
+              "20-99": 7e-05,
+              "5-19": 0.0,
+              "500+": 0.98098
+            },
+            "edge_share": 0.7925745172066149,
+            "edges": 137406856,
+            "mean": 2748.13712,
+            "median": 2328.0,
+            "median_among_users_with_at_least_one": 2328.0,
+            "p25": 1459.0,
+            "p75": 3825.0,
+            "p90": 5167.0,
+            "p99": 7230.009999999995,
+            "share_with_zero": 0.0,
+            "users_with_at_least_one": 100000,
+            "users_with_zero": 0
+          }
+        },
+        "distribution_share_of_users": {
+          "0": 0.0,
+          "1-4": 0.0,
+          "100-499": 0.01064,
+          "20-99": 7e-05,
+          "5-19": 0.0,
+          "500+": 0.98929
+        },
+        "edge_share": 0.9207837935527384,
+        "edges": 159634209,
+        "mean": 3192.68418,
+        "median": 2565.0,
+        "median_among_users_with_at_least_one": 2565.0,
+        "p25": 1683.0,
+        "p75": 4131.0,
+        "p90": 6407.0,
+        "p99": 9535.01999999999,
         "share_with_zero": 0.0,
+        "users_with_at_least_one": 100000,
         "users_with_zero": 0
       }
     },
-    "persistence_threshold": 0.0533333346247673,
+    "persistence_threshold": 0.054054055362939835,
     "persistence_threshold_days": 4,
     "random_replicates": 5,
     "seed": 42,
-    "time_steps_days": 75,
+    "time_steps_days": 74,
     "users": 100000,
-    "users_with_no_friend_and_no_bridge": 19
+    "users_with_no_friend_and_no_bridge": 19,
+    "users_with_no_friend_and_no_bridge_by_p_rnd": {
+      "0.0001": 101,
+      "0.001": 19,
+      "0.01": "<10"
+    }
   }
 }
