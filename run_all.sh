@@ -30,4 +30,5 @@ for snippet in snippets/*.py; do
     echo "=== $snippet"
     uv run --frozen python "$snippet" > "logs/$(basename "$snippet" .py).log"
 done
+rm -f "${FF_RESULTS:-results}/PENDING_RERUN.md"
 echo "done"
