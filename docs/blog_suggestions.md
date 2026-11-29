@@ -1,9 +1,10 @@
 # Blog suggestions: "How to find friendships in the city?"
 
 Suggestions only; the wording of the draft stays yours. Sentences in "Possible
-wording" are offers, not edits. Sources were checked on 2026-11-28. Numbers come
-from the stay-based run in `results/` (commit 3cd2b64); anything quoted from an
-earlier run is stale.
+wording" are offers, not edits. Sources were checked on 2026-11-28 and 29. Numbers
+come from the stay-based run in `results/` (commit 3cd2b64) and the follow-up
+tables made by `src/matched_baseline.py`; anything quoted from an earlier run or an
+earlier version of this file is stale.
 
 ## Read first: two things the sources say about this dataset
 
@@ -49,9 +50,10 @@ stay and phones report often. Figure `fig00_stay_rule` shows the rule.
 
 ## Findings sentences you could use
 
-"Capped" is the second run that creates no contact in cells holding more than 9
-people (`results/robustness/`). It removes 5% of stay time but 42% of pair half
-hours. Quote a finding with both runs, or not at all.
+Two runs are quoted throughout. **All contacts** is the main run. **Crowds
+removed** creates no contact in cells holding more than 9 people in a half hour
+(`results/robustness/`); that drops 5% of stay time but 42% of pair half hours.
+Quote a finding with both, or not at all.
 
 ### How the method sees the data
 
@@ -59,67 +61,84 @@ hours. Quote a finding with both runs, or not at all.
   person-days have at least one."
 - Possible wording: "About 15% of stay time is inferred: half hours without a
   ping, between two pings in the same cell."
-- "In this run, a pair is regular above 3 of the 74 days and overlaps above
-  0.078 (p_rnd = 0.001)." Replaces the draft's 0.17. Capped: 2 days and 0.012.
+- Worth one limitation sentence: "Stays lean towards home and work: those two are
+  64% of stay time but 35% of all pings."
+- "In this run, a pair is regular if it meets on more than 3 of the 74 days, and
+  overlapping above 0.078; at most one random pair in a thousand does either."
+  Replaces the draft's 0.17. Crowds removed: more than 2 days and 0.012.
 
 ### How many friends (fig06)
 
-- Possible wording: "There is no single number. With the usual setting the median
-  person has 4 RECAST friends and 30% have none; moving p_rnd gives a median
-  from 1 to 11, and removing crowded cells gives 12."
+- Possible wording: "There is no single number. Depending on the settings tried,
+  the median person has anywhere from 1 to 24 RECAST friends."
 
-| Run | Median | With none |
+| p_rnd | All contacts: median (with none) | Crowds removed: median (with none) |
 |---|---|---|
-| p_rnd 0.01 | 11 | 13% |
-| p_rnd 0.001 (main) | 4 | 30% |
-| p_rnd 0.0001 | 1 | 46% |
-| p_rnd 0.001, capped | 12 | 8% |
+| 0.01 | 11 (13%) | 24 (2%) |
+| 0.001 (main) | 4 (30%) | 12 (8%) |
+| 0.0001 | 1 (46%) | 12 (8%) |
 
-- The cap also nearly erases **Bridges** (228,976 pairs to 2,809). Do not build a
-  story on familiar strangers from this data.
+- **Not even the same pairs.** At p_rnd 0.001, only 61% of friend pairs are still
+  friends with crowds removed; 28% no longer have any contact and 11% become
+  acquaintances. Of the friend pairs found with crowds removed, 48% were friends
+  before (`results/crowd_label_changes.csv`).
+- Removing crowds also nearly erases **Bridges** (228,976 pairs to 2,809). Do not
+  build a story on familiar strangers from this data.
 
 ### Where and when (fig07, fig08, fig09)
 
-These hold in both runs, with different sizes:
+"Same people" is the fair comparison: for each half hour with a friend nearby, the
+same person's usual share in the same half hour of the day and type of day (for
+the two day rows, the same person only). "Everyone" pools all stay time of people
+with a friend and makes the gaps look larger.
 
-| Share of time with a friend there, against usual | Main | Capped |
+| Share of the time with a friend there | All contacts: with friend / same people / everyone | Crowds removed: with friend / same people / everyone |
 |---|---|---|
-| at the work cell | 43% vs 27% | 34% vs 25% |
-| away from home and work cell | 16% vs 33% | 20% vs 35% |
-| on non-working days | 21% vs 30% | 25% vs 31% |
-| on days with no stay at the work cell | 36% vs 48% | 43% vs 51% |
+| at the work cell | 43 / 38 / 27% | 34 / 31 / 25% |
+| neither home nor work cell | 16 / 24 / 33% | 20 / 27 / 35% |
+| at home | 41 / 38 / 40% | 46 / 43 / 40% |
+| on non-working days | 21 / 27 / 30% | 25 / 29 / 31% |
+| on days with no work stay | 36 / 44 / 48% | 43 / 48 / 51% |
 
-- Possible wording: "When a RECAST friend is in the same place, you are more
-  often at your work cell than usual (43% of that time against 27%; 34% against
-  25% without crowded cells), and less often somewhere that is neither home nor
-  work."
-- Possible wording: "Less of the time with friends falls on days off than your
-  time in general does."
+- Possible wording: "Of the time with a RECAST friend in the same cell, 43% falls
+  at the person's work cell; the same people, at the same hours, are there 38% of
+  the time (34% against 31% with crowds removed)."
+- Possible wording: "Time with friends falls less on places that are neither home
+  nor work: 16% against 24% for the same people (20% against 27%)."
+- Possible wording: "It also falls less on days off: 21% against 27% (25% against
+  29%)."
 
 Say these with them:
 
-- **Partly built into the method.** To be a friend a pair must share contact on
-  several days, which favours places people return to. Read the table as "where
-  this kind of tie shows up", not as "what friendship does to people".
-- **Not special to friends.** Pairs labelled acquaintances, which need not meet
-  often, also show 43% at the work cell against 26% usual.
+- **Partly built into the method.** Friends must meet on more than 3 days, which
+  favours places people return to. Read the table as "where this kind of tie shows
+  up", not as "what friendship does to people". These shares describe time; they
+  do not say any one person changes behaviour.
+- **The gaps are a few points**, 3 to 8 against the same people.
+- **Acquaintances and work.** With all contacts, pairs labelled acquaintances also
+  show a work excess (43% against 26% for everyone, 40% for the same people). With
+  crowds removed it is gone (27% against 25% for everyone, 28% for the same
+  people), while friends keep a small one (34% against 31%).
+- **Home** is about 3 points above the same people's usual in both runs. It is
+  small, and against everyone it is 1 point in one run and 6 in the other, so it
+  is not a headline.
 - "Work" is the most frequent weekday daytime cell, not a checked workplace.
 - The last row partly repeats the first: time at the work cell can only fall on a
   day with a work stay.
 
 Do **not** claim:
 
-- **Home.** 41% against 40% in the main run, but 46% against 40% capped. The
-  direction depends on the run, so "friends are not more at home" is unsupported.
 - **After work.** Time elsewhere after work and before home is 3% with a friend
-  against 4% usual (both runs). Between work stays it is about 2% against 2%. The
-  draft's "people see each other after work or during work breaks" is **not
-  supported** as a finding.
+  against 4% for everyone (both runs). Between work stays it is about 2% against
+  2%. The draft's "people see each other after work or during work breaks" is
+  **not supported**. (These routine categories were not matched person by person.)
 - **Working-day daytime.** 08h-17h holds 62% of friend time on working days
-  against 52% usual, but 54% in the capped run: most of the excess comes from
-  crowded cells.
+  against 52% for everyone, but 54% against 51% with crowds removed: most of the
+  excess comes from crowded cells.
 - **Days off, by hour.** The differences are small (evening 18h-24h: 26% against
-  24%; capped 28% against 24%).
+  24%; crowds removed 28% against 24%).
+- **The shape of the curves near midnight.** Stays are cut at midnight, which
+  pulls down the first and last hours.
 - **"Friends meet on more days than random pairs."** True by construction.
 
 ### Observed against random (fig05)
@@ -130,11 +149,26 @@ Do **not** claim:
 
 ### Daily motifs (fig10)
 
-- Possible wording: "On 43% of person-days with a daily pattern, a friend was
-  staying at one of its places (60% without crowded cells)."
-- Possible wording: "The most frequent pattern with a friend is home, work, home,
-  with the friend at work: 7.6% of those person-days (8.8% capped). Next is a day
-  at home with a friend staying in the same cell: 7.1% (11.0%)."
+Two things to know before writing:
+
+- The denominator is **person-days with a daily pattern**: observed person-days
+  with at least one stay, from people who have a stay at home at some time, with
+  at most 6 places. It is not all person-days.
+- **The home node is often not observed.** fastmob starts and ends every daily
+  motif at home. In the home-work pattern with the friend at work, no stay at home
+  was observed on 86% of those days (88% crowds removed); in the home-other
+  pattern with the friend at the other place, on 83% (85%). Do not describe these
+  as observed trips from home and back. fig10 draws that home dashed
+  (`results/motif_inferred_home.csv`).
+
+Possible wording:
+
+- "On 43% of person-days with a daily pattern, a friend was staying at one of its
+  places (60% with crowds removed)."
+- "The most frequent pattern with a friend has the friend at the work cell (home,
+  which is mostly assumed, then work): 7.6% of those person-days. Next is a day
+  whose only observed stays are at home, with a friend in the same cell: 7.1%."
+  Add: "With crowds removed the order flips (11.0% home only, 8.8% work)."
 - In the home-work pattern the friend is at the work cell mostly between 11h and
   17h (71% of those days; 6h-11h 52%). Hour columns have unequal widths.
 - "A friend at home" means a friend's stay in the same 500 m cell as your guessed
@@ -142,7 +176,7 @@ Do **not** claim:
 - Do not compare days with and without friends as an effect of friendship; the
   groups are not matched on how much of the day was observed.
 
-### Two limitations worth one sentence each
+### Two more limitations worth one sentence each
 
 - Only 45% of night pings fall in the guessed home cell (72% within one cell), so
   "same cell" is noisy.
@@ -168,9 +202,9 @@ which is not the same as influence.
 | Part of the sentence | Source | Strength |
 |---|---|---|
 | places you go | Cho, Myers, Leskovec (2011). Friendship and mobility: user movement in location-based social networks. KDD, 1082-1090. https://doi.org/10.1145/2020408.2020579 | Abstract: social relationships "can explain about 10% to 30% of all human movement", periodic behaviour 50% to 70%; the social effect is on long-distance travel more than short. Abstract read through https://api.openalex.org/works/doi:10.1145/2020408.2020579 (the ACM page refused access; full text not read) |
-| places and when | Toole, Herrera-Yaqüe, Schneider, González (2015). Coupling human mobility and social ties. *J. R. Soc. Interface* 12:20141128. https://pmc.ncbi.nlm.nih.gov/articles/PMC4387518/ | Contacts' visitation patterns are far more similar than strangers'; hourly similarity separates kinds of tie. Correlational. Ties are phone-call contacts |
-| activities | Maturo, Cunningham (2013). Influence of Friends on Children's Physical Activity: A Review. *American Journal of Public Health* 103(7):e23-e38. https://pmc.ncbi.nlm.nih.gov/articles/PMC3682627/ | Children and physical activity only; the authors say most studies did not isolate influence |
-| what you think | Lazer, Rubineau, Chetkovich, Katz, Neblo (2010). The Coevolution of Networks and Political Attitudes. *Political Communication* 27(3):248-274. https://democracyinstitute.osu.edu/publication-and-resources/coevolution-networks-and-political-attitudes | People's political views move toward those of their associates. Political attitudes in one setting; full text not read (project page and bibliographic record only) |
+| (similarity in places and hours) | Toole, Herrera-Yaqüe, Schneider, González (2015). Coupling human mobility and social ties. *J. R. Soc. Interface* 12:20141128. https://pmc.ncbi.nlm.nih.gov/articles/PMC4387518/ | Only that people in regular phone contact visit more similar places than strangers, with hourly patterns that differ by kind of tie. It does not show that friends change where or when you go |
+| activities (one narrow case) | Maturo, Cunningham (2013). Influence of Friends on Children's Physical Activity: A Review. *American Journal of Public Health* 103(7):e23-e38. https://pmc.ncbi.nlm.nih.gov/articles/PMC3682627/ | Only that children's physical activity goes with their friends' activity and encouragement. Not evidence about "the activities you do" in general; the authors say most studies did not isolate influence |
+| what you think (political views only) | Lazer, Rubineau, Chetkovich, Katz, Neblo (2010). The Coevolution of Networks and Political Attitudes. *Political Communication* 27(3):248-274. https://democracyinstitute.osu.edu/publication-and-resources/coevolution-networks-and-political-attitudes | Only that political views moved toward those of associates in the group studied. It does not support "what you think" in general. Full text not read (project page and bibliographic record only) |
 
 Two points about your sentence:
 
@@ -178,8 +212,10 @@ Two points about your sentence:
   well-being. As your opinion it needs no citation; as a fact it is unsupported.
   Cho et al. in fact find periodic habit explains much more movement than social
   ties.
-- Possible wording: "Friendships go together with well-being, and with where you
-  go, when, what you do and even what you think."
+- The sources do not carry the whole sentence. Possible wording that they can:
+  "Friendships go together with well-being; people who are in contact tend to
+  visit similar places; and there is some evidence that friends' political views
+  rub off."
 
 ### RECAST
 
@@ -200,39 +236,45 @@ City-scale and longitudinal dataset of anonymized human mobility trajectories.
 *Scientific Data* 11:397. https://pmc.ncbi.nlm.nih.gov/articles/PMC11026376/
 (doi:10.1038/s41597-024-03237-9)
 
-The download record https://zenodo.org/records/10142719 (CC BY 4.0) requires
-citing the descriptor and forbids unethical use, naming "attempts at
+The download record https://zenodo.org/records/10142719 (CC BY 4.0) asks users to
+cite the descriptor in its preprint form: Yabe et al. (2023), Metropolitan scale
+and longitudinal dataset of anonymized human mobility trajectories,
+arXiv:2307.03401, https://arxiv.org/abs/2307.03401 . Cite it together with the
+journal article. The record also forbids unethical use, naming "attempts at
 re-identifying data subjects". Say "CC BY 4.0" wherever the map appears (fig01
 does).
 
 ### The Nagoya identification
 
-- Primary: Pintér, G. (2024). Revealing urban area from mobile positioning data.
-  arXiv:2407.18086. https://arxiv.org/abs/2407.18086 . States that the urban area
-  "was identified as the Nagoya metropolitan area including Mikawa Bay and Ise
-  Bay".
-- Second: Mishra, Cunche, Arcolezi (2025, revised 2026). How Tough Is Location
-  Anonymization? Re-identifying 100K Real-User Trajectories in Japan.
+- Primary, **peer reviewed**: Pintér, G. (2024). Revealing urban area from mobile
+  positioning data. *Scientific Reports* 14:30948.
+  https://doi.org/10.1038/s41598-024-82006-5 . States: "The urban area was
+  identified as the Nagoya metropolitan area including Mikawa Bay and Ise Bay."
+  (Text read in the copy at
+  https://unipub.lib.uni-corvinus.hu/10723/1/s41598-024-82006-5.pdf .)
+- Second, a **preprint**: Mishra, Cunche, Arcolezi (2025, revised 2026). How Tough
+  Is Location Anonymization? Re-identifying 100K Real-User Trajectories in Japan.
   arXiv:2506.05611. https://arxiv.org/abs/2506.05611 . Also arrives at Nagoya.
-- Both are **preprints** (I found no peer-reviewed version, which does not prove
-  there is none), and the publisher has not confirmed the city.
+- The data publisher has not confirmed the city.
 - Citing Pintér for the city is enough. The second paper is about singling out
   users; cite it only if you want to discuss privacy.
 
-Possible wording: "The city is not disclosed, but an independent analysis places
-it in the Nagoya metropolitan area (Pintér, 2024)."
+Possible wording: "The city is not disclosed, but an independent study places it
+in the Nagoya metropolitan area (Pintér, 2024)."
 
 ### Fastkit-Mobility
 
-The README of `fastmob` has no "how to cite" section and the repository has no
-`CITATION` file, so there is no official form. Suggested software citation:
+The documentation asks for this citation
+(https://gefgu.github.io/fastmob/about/#cite-fastkit-mobility):
 
-> Santos, G. H. B. dos. Fastkit-Mobility (fastmob), version 0.3.4 [software].
-> https://github.com/gefgu/fastmob . BSD-3-Clause.
+> Santos, G. H., Viana, A. C., Pappalardo, L., Silva, T. H. (2026).
+> Fastkit-Mobility: A High-Performance, DataFrame-Agnostic Library for Mobility
+> Analysis. NetMob 2026, Niterói, Brazil. HAL hal-05755990.
+> https://inria.hal.science/hal-05755990
 
-Links: https://pypi.org/project/fastmob/0.3.4/ ,
-https://gefgu.github.io/fastmob/ . You are the author: check the name order, and
-consider adding a `CITATION.cff` to the library.
+The version used here is `fastmob` 0.3.4 (https://pypi.org/project/fastmob/0.3.4/,
+https://github.com/gefgu/fastmob). The README itself does not carry the citation;
+you may want to add it there.
 
 ### Optional: privacy of CDR and bus card data
 
@@ -240,7 +282,8 @@ Your draft calls these "privacy preserving". That is the claim most likely to be
 challenged. de Montjoye, Hidalgo, Verleysen, Blondel (2013). Unique in the Crowd:
 The privacy bounds of human mobility. *Scientific Reports* 3:1376.
 https://doi.org/10.1038/srep01376 (abstract read via Europe PMC): with hourly,
-antenna-level data, four points identify 95% of individuals.
+antenna-level data, four points identify 95% of individuals. It is about mobile
+phone data only; it says nothing about bus card transactions.
 
 ### Not verified / not searched
 
@@ -274,7 +317,8 @@ antenna-level data, four points identify 95% of individuals.
    and overlap above 0.078; or keep 0.17 and say "in the paper's campus
    example".
 6. **Thresholds are strict:** a pair is high only if it is above the threshold.
-   "Only 1 in 1000 random pairs is higher" is correct for `p_rnd = 1e-3`.
+   For `p_rnd = 1e-3`, say "**at most** one in a thousand random pairs is higher":
+   days are whole numbers, so for the day threshold the real share is lower.
 7. **The contact definition is outdated** (see "The meeting definition" above):
    "same cell same 30-min bin" should become overlapping stays. It remains a
    proxy: overlapping stays in a 500 m cell do not show that two people met or saw
@@ -334,7 +378,7 @@ antenna-level data, four points identify 95% of individuals.
 | "how much they meet" | `figures/fig07_meetings_by_hour` | Hour of day, against usual time |
 | "what they do together" | `figures/fig08_meetings_by_context` | Where the person is; activities are only home / work / other |
 | "how friendship fits routines" | `figures/fig09_meetings_in_routine` | |
-| motifs | `snippets/04_daily_motifs.py`, then `figures/fig10_social_motifs` | The social marking is this analysis's code, not a `fastmob` call |
+| motifs | `snippets/04_daily_motifs.py`, then `figures/fig10_social_motifs` | The social marking is this analysis's code, not a `fastmob` call. Say that the dashed home is assumed |
 
 For the single "(Full code snippet)", `snippets/02_recast.py` runs on its own,
 but its synthetic input is already a table of stays. A reader who starts from

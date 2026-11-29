@@ -96,10 +96,12 @@ def describe_partners(col: np.ndarray) -> dict:
     """Distribution of partners per user, zeros included. No maximum: that is one person."""
     have = col[col > 0]
     return {
-        "distribution_share_of_users": {k: float(((col >= lo) & (col <= hi)).mean()) for k, (lo, hi) in PARTNER_BANDS.items()},
+        "distribution_share_of_users": C.merge_band_shares(
+            {k: float(((col >= lo) & (col <= hi)).mean()) for k, (lo, hi) in PARTNER_BANDS.items()}, col.size
+        ),
         "users_with_zero": C.censor(int((col == 0).sum())),
         "share_with_zero": float((col == 0).mean()) if not 0 < (col == 0).sum() < C.MIN_CELL_USERS else None,
-        "users_with_at_least_one": C.censor(have.size),
+        "users_with_at_least_one": C.censor_users(have.size, col.size),
         "p25": float(np.quantile(col, 0.25)),
         "median": float(np.median(col)),
         "p75": float(np.quantile(col, 0.75)),
@@ -107,6 +109,15 @@ def describe_partners(col: np.ndarray) -> dict:
         "p99": float(np.quantile(col, 0.99)),
         "median_among_users_with_at_least_one": float(np.median(have)) if have.size >= C.MIN_CELL_USERS else None,
         "mean": float(col.mean()),
+    }
+
+
+def band_columns(shares: dict) -> dict:
+    """Wide CSV columns; bands that had to be merged are left empty and listed apart."""
+    merged = {k: v for k, v in shares.items() if k not in PARTNER_BANDS}
+    return {f"share_users_{band}": shares.get(band) for band in PARTNER_BANDS} | {
+        "merged_bands": ";".join(merged) or None,
+        "merged_shares": ";".join(f"{v:.8f}" for v in merged.values()) or None,
     }
 
 
@@ -212,7 +223,7 @@ def main() -> None:
                 by_p[name][str(p)] = described | {"edges": edges, "edge_share": float((codes == k).mean())}
                 row = {"p_rnd": p, "persistence_threshold_days": days_thr, "overlap_threshold": o_thr,
                        "class": name, "edges": edges, "edge_share": float((codes == k).mean())}
-                row |= {f"share_users_{band}": v for band, v in described["distribution_share_of_users"].items()}
+                row |= band_columns(described["distribution_share_of_users"])
                 row |= {key: described[key] for key in ("p25", "median", "p75", "p90", "p99", "median_among_users_with_at_least_one", "mean")}
                 sensitivity.append(row)
                 if p == C.P_RND:
@@ -225,7 +236,7 @@ def main() -> None:
                              "partners_high": None if i == len(bins) - 1 else int(values[hi]),
                              "users": int(users[lo : hi + 1].sum())}
                         )
-        C.write_csv(pl.DataFrame(sensitivity), "recast_sensitivity.csv")
+        C.write_csv(pl.DataFrame(sensitivity, infer_schema_length=None), "recast_sensitivity.csv")
         C.write_csv(pl.DataFrame(histogram_rows, infer_schema_length=None), "partners_per_user.csv")
         counts = per_user_counts(node_count, edge_a, edge_b, classes)
         pl.DataFrame({"uid": np.arange(node_count, dtype=np.uint32)} | {n: counts[:, k] for k, n in enumerate(C.CLASS_NAMES)}).write_parquet(

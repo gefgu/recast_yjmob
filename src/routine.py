@@ -435,7 +435,7 @@ def main() -> None:
         def baseline(group: int) -> dict:
             frame = base.filter(pl.col("group") == group)
             n_users = users if group == ALL_USERS else int(has_partner[group].sum())
-            return {"users": C.censor(n_users)} | describe_time(frame, "n", allowed_routines(seen_base, group))
+            return {"users": C.censor_users(n_users, users)} | describe_time(frame, "n", allowed_routines(seen_base, group))
 
         recast_numbers = json.loads((C.RESULTS / "numbers.json").read_text())["recast"]["partners_per_user"]
         summary = {}
@@ -457,7 +457,7 @@ def main() -> None:
                 "share_of_person_half_hours_on_a_filled_bin": filled_share("filled_person", k),
                 "share_of_pair_half_hours_with_a_filled_side": filled_share("filled_pair", k),
                 "baseline_users_with_this_class": baseline(k),
-                "users_with_at_least_one": C.censor(have.size),
+                "users_with_at_least_one": C.censor_users(have.size, users),
                 "partner_counts_by_p_rnd": recast_numbers[name]["by_p_rnd"],
                 "share_of_partner_links_held_by_top_1pct_users": float(col[-top:].sum() / col.sum()),
                 "pairs": int(mask.sum()),

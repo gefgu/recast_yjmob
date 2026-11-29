@@ -70,6 +70,38 @@ def censor(count: int):
     return int(count) if count == 0 or count >= MIN_CELL_USERS else f"<{MIN_CELL_USERS}"
 
 
+def censor_users(count: int, total: int):
+    """Like ``censor``, also hiding a count whose complement is 1-9 users."""
+    if 0 < total - count < MIN_CELL_USERS:
+        return f">{total - MIN_CELL_USERS}"
+    return censor(count)
+
+
+def merge_band_shares(shares: dict[str, float], total: int) -> dict[str, float]:
+    """Merge adjacent partner bands until none describes 1-9 users.
+
+    ``shares`` maps band labels ("0", "1-4", ..., "500+"), in order, to shares of
+    ``total`` users. A merged band is relabelled from its ends ("0-4", "100+").
+    """
+    groups = [[label, label, share] for label, share in shares.items()]
+    small = lambda share: 0 < round(share * total) < MIN_CELL_USERS
+    while len(groups) > 1 and any(small(g[2]) for g in groups):
+        i = next(i for i, g in enumerate(groups) if small(g[2]))
+        neighbours = [j for j in (i - 1, i + 1) if 0 <= j < len(groups)]
+        # prefer a neighbour with people in it (an empty one would hide nothing)
+        j = min(neighbours, key=lambda j: (groups[j][2] == 0, groups[j][2]))
+        a, b = sorted((i, j))
+        groups[a : b + 1] = [[groups[a][0], groups[b][1], groups[a][2] + groups[b][2]]]
+
+    def label(first: str, last: str) -> str:
+        if first == last:
+            return first
+        low = first.split("-")[0].rstrip("+")
+        return f"{low}+" if last.endswith("+") else f"{low}-{last.split('-')[-1]}"
+
+    return {label(a, b): round(share, 12) for a, b, share in groups}
+
+
 def merge_bins(guard, minimum: int) -> list[tuple[int, int]]:
     """Group consecutive rows (inclusive index ranges) until ``guard`` sums to ``minimum``."""
     bins, start, total = [], 0, 0

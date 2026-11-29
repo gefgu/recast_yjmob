@@ -1,0 +1,41 @@
+run,class,measure,with_partner,pooled_usual,matched_usual,matched_on,users
+all contacts,Friends,at_work,0.42893550,0.27306908,0.37706539,person+day type+half-hour slot,70329
+all contacts,Friends,at_home,0.40818437,0.39799476,0.37985934,person+day type+half-hour slot,70329
+all contacts,Friends,neither_home_nor_work,0.16288013,0.32893615,0.24307527,person+day type+half-hour slot,70329
+all contacts,Friends,non_working_day,0.20806569,0.29510598,0.27324094,person,70329
+all contacts,Friends,day_without_work_stay,0.36033438,0.48281465,0.43918838,person,70329
+all contacts,Bridges,at_work,0.28502903,0.25969490,0.25923669,person+day type+half-hour slot,78596
+all contacts,Bridges,at_home,0.51039845,0.39737529,0.46321672,person+day type+half-hour slot,78596
+all contacts,Bridges,neither_home_nor_work,0.20457252,0.34292981,0.27754659,person+day type+half-hour slot,78596
+all contacts,Bridges,non_working_day,0.27657032,0.30177732,0.30550283,person,78596
+all contacts,Bridges,day_without_work_stay,0.47503452,0.50313238,0.50572421,person,78596
+all contacts,Acquaintances,at_work,0.42766032,0.26303061,0.39682269,person+day type+half-hour slot,91025
+all contacts,Acquaintances,at_home,0.17951942,0.38208870,0.21789053,person+day type+half-hour slot,91025
+all contacts,Acquaintances,neither_home_nor_work,0.39282025,0.35488069,0.38528678,person+day type+half-hour slot,91025
+all contacts,Acquaintances,non_working_day,0.19444197,0.29937949,0.27002270,person,91025
+all contacts,Acquaintances,day_without_work_stay,0.37257230,0.50575632,0.46909363,person,91025
+all contacts,Random,at_work,0.26333136,0.25983624,0.27915950,person+day type+half-hour slot,99996
+all contacts,Random,at_home,0.22682819,0.38013549,0.26631525,person+day type+half-hour slot,99996
+all contacts,Random,neither_home_nor_work,0.50984046,0.36002827,0.45452525,person+day type+half-hour slot,99996
+all contacts,Random,non_working_day,0.31324821,0.30061909,0.29627961,person,99996
+all contacts,Random,day_without_work_stay,0.54113102,0.51257001,0.52626808,person,99996
+crowds removed,Friends,at_work,0.34256751,0.25020704,0.30778144,person+day type+half-hour slot,92367
+crowds removed,Friends,at_home,0.45682582,0.40017462,0.42600750,person+day type+half-hour slot,92367
+crowds removed,Friends,neither_home_nor_work,0.20060667,0.34961834,0.26621106,person+day type+half-hour slot,92367
+crowds removed,Friends,non_working_day,0.25011129,0.30534203,0.29397862,person,92367
+crowds removed,Friends,day_without_work_stay,0.42841007,0.51453267,0.47965491,person,92367
+crowds removed,Bridges,at_work,0.19532834,0.21780292,0.19069003,person+day type+half-hour slot,4989
+crowds removed,Bridges,at_home,0.46900716,0.45014482,0.43784809,person+day type+half-hour slot,4989
+crowds removed,Bridges,neither_home_nor_work,0.33566450,0.33205226,0.37146188,person+day type+half-hour slot,4989
+crowds removed,Bridges,non_working_day,0.31715505,0.31770104,0.31742956,person,4989
+crowds removed,Bridges,day_without_work_stay,0.56148449,0.51153132,0.55151425,person,4989
+crowds removed,Acquaintances,at_work,0.27032197,0.24781152,0.27848704,person+day type+half-hour slot,99945
+crowds removed,Acquaintances,at_home,0.24085277,0.39581637,0.28127175,person+day type+half-hour slot,99945
+crowds removed,Acquaintances,neither_home_nor_work,0.48882526,0.35637211,0.44024121,person+day type+half-hour slot,99945
+crowds removed,Acquaintances,non_working_day,0.29714568,0.30633168,0.30090400,person,99945
+crowds removed,Acquaintances,day_without_work_stay,0.52384709,0.52019227,0.52962658,person,99945
+crowds removed,Random,at_work,0.15213492,0.24780407,0.20493054,person+day type+half-hour slot,99872
+crowds removed,Random,at_home,0.17002688,0.39576609,0.23612733,person+day type+half-hour slot,99872
+crowds removed,Random,neither_home_nor_work,0.67783819,0.35642984,0.55894213,person+day type+half-hour slot,99872
+crowds removed,Random,non_working_day,0.42138491,0.30636754,0.31239223,person,99872
+crowds removed,Random,day_without_work_stay,0.66715001,0.52017564,0.56767919,person,99872

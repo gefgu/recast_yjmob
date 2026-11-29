@@ -21,6 +21,8 @@ done
 if [ "${FF_ROBUSTNESS:-0}" = "1" ]; then
     echo "=== robustness"
     /usr/bin/time -f "robustness: wall %es, peak rss %MkB" uv run --frozen python src/robustness.py 2>&1 | tee logs/robustness.log
+    # needs both runs; the figures read its tables
+    uv run --frozen python src/matched_baseline.py 2>&1 | tee logs/matched_baseline.log
 fi
 if [ -f "${FF_RESULTS:-results}/comparison_any_ping/numbers.json" ]; then
     uv run --frozen python src/compare_definitions.py

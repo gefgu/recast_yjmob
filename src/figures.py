@@ -274,7 +274,8 @@ def stay_rule():
     person("Person 2", PERSON_2, two, 317, 250)
     note(mid(4), 292, "seen once:\nno meeting")
     first, last, cell = meetings[0]
-    ax.text(left(last + 1) + 14, 270, f"Meeting: both stays are in cell {cell}\nand share at least one half hour",
+    assert all(s not in {slot for slot, _ in PERSON_1} for s in range(first, last + 1))
+    ax.text(left(last + 1) + 14, 270, f"Meeting: both stays are in cell {cell} at the same time.\nHere Person 1 is only inferred there (the bridged gap).",
             fontsize=14, fontweight="bold", va="center", linespacing=1.4)  # fmt: skip
 
     box(ax, 32, 36, 604, 166)
@@ -286,9 +287,9 @@ def stay_rule():
     ax.text(676, 150, "Both people are in a stay in the same cell and the stays\nshare at least one half hour.\n"
             "It is a proxy: nobody saw these two people meet.", fontsize=14, va="top", linespacing=1.45)  # fmt: skip
     # legend for the bars
-    for x, face, hatch, label in ((960, "#1757ac", None, "pinged"), (1090, "#b6d5f8", "///", "gap, inferred")):
-        ax.add_patch(Rectangle((x, 261), 26, 18, facecolor=face, edgecolor="#1757ac", hatch=hatch, linewidth=1))
-        ax.text(x + 34, 270, label, fontsize=13, color=INK2, va="center")
+    for x, face, hatch, label in ((985, "#1757ac", None, "pinged"), (1115, "#b6d5f8", "///", "gap, inferred")):
+        ax.add_patch(Rectangle((x, 626), 26, 18, facecolor=face, edgecolor="#1757ac", hatch=hatch, linewidth=1))
+        ax.text(x + 34, 635, label, fontsize=13, color=INK2, va="center")
     save(fig, "fig00_stay_rule")
 
 
@@ -306,7 +307,7 @@ def pipeline():
 
     ax.text(col[0], 594, "OBSERVED", fontsize=14, fontweight="bold", color=INK2)
     step(0, 388, "Location pings", "who, which\n500 m cell, which\nhalf hour")
-    step(1, 388, "Stays", "2+ pings in a row\nin one cell, gaps\nof at most 1 hour;\nsingle sightings\nare dropped", edge="#1757ac")
+    step(1, 388, "Stays", "2+ pings in a row\nin one cell, same\nday, gaps of at\nmost 1 hour; single\nsightings dropped", edge="#1757ac")
     step(2, 388, "Daily graphs", "link two people if\ntheir stays in one\ncell share at least\none half hour")
     step(3, 388, "Aggregate graph", "join all days;\nkeep how many\ndays each pair\nwas linked")
     step(4, 388, "Two features", "regularity:\nshare of days linked\noverlap:\nshared contacts")
@@ -314,7 +315,7 @@ def pipeline():
     ax.text(col[2] + w / 2 - 16, 359, "RANDOM (same people, links rewired)", fontsize=14, fontweight="bold", color=INK2, ha="right", va="center")
     step(2, 160, "Random days", "new random links\neach day; contacts\nper person kept\non average", h=170)
     step(3, 160, "Random aggregate", "join the random\ndays the same way", h=170)
-    step(4, 160, "Two thresholds", "values that only\n0.1% of random\npairs exceed\n(p_rnd = 0.001)", h=170)
+    step(4, 160, "Two thresholds", "values that at most\n0.1% of random\npairs exceed\n(p_rnd = 0.001)", h=170)
 
     for i in range(4):
         arrow(ax, (col[i] + w, 481), (col[i + 1], 481))
@@ -328,7 +329,7 @@ def pipeline():
 
     # what a contact is, in the free space under the first two columns
     box(ax, col[0], 160, 2 * w + gap, 170, edge="#1757ac")
-    ax.text(col[0] + 20, 300, "One link = one meeting", fontsize=16, fontweight="bold", va="center")
+    ax.text(col[0] + 20, 300, "A link: at least one meeting that day", fontsize=16, fontweight="bold", va="center")
     ax.text(col[0] + 20, 274, "Same 500 m cell, both in a stay, at least one\nhalf hour in common. People only passing\n"
             "through (seen once) do not count.\nA proxy, not a confirmed meeting.", fontsize=13, va="top", linespacing=1.5)  # fmt: skip
 
@@ -430,7 +431,8 @@ def aggregate_figure():
 # ---- 4. the 2 x 2 classes --------------------------------------------------
 def class_diagram():
     fig, ax = canvas()
-    title(ax, "Two questions, four kinds of contact", "A value counts as high when it exceeds what random mixing almost never produces")
+    title(ax, "Two questions, four kinds of contact", "High = above a value that at most 1 in 1,000 random pairs exceeds")
+    threshold = json.loads((RESULTS / "numbers.json").read_text())["recast"]["persistence_threshold_days"]
     x0, y0, w, h, gap = 112, 100, 564, 246, 8
     quads = [
         # name, column (regularity), row (overlap), what it looks like, example
@@ -458,12 +460,12 @@ def class_diagram():
         ax.plot(*zip(a, b), color=color, lw=4 if col else 2, ls="-" if col else (0, (3, 3)), zorder=2)
         for end in (a, b):
             node(ax, end, r=13, face=color, edge=color)
-        met = [1, 1, 0, 1, 1, 1, 0, 1, 1, 1] if col else [0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
-        for i, on in enumerate(met):
-            ax.add_patch(
-                Rectangle((x + 274 + 26 * i, y + 48), 21, 28, linewidth=1.2, edgecolor=color if on else AXIS, facecolor=color if on else SURFACE)
-            )
-        ax.text(x + 274, y + 28, "days they met (illustration)", fontsize=13, color=INK2, va="center")
+        # one tick per analysed day; the filled ones are made up, on the right side of the threshold
+        met = set(range(2, 74, 6)) if col else {23}
+        assert (len(met) > threshold) == bool(col)
+        for i in range(74):
+            ax.add_patch(Rectangle((x + 274 + 3.6 * i, y + 48), 2.5, 28, linewidth=0, facecolor=color if i in met else AXIS))
+        ax.text(x + 274, y + 28, f"met on {len(met)} of 74 days (made up)", fontsize=13, color=INK2, va="center")
 
     arrow(ax, (x0, 80), (x0 + 2 * w + gap, 80))
     ax.text(x0 + w / 2, 55, "low", fontsize=15, color=INK2, ha="center")
@@ -474,7 +476,7 @@ def class_diagram():
     ax.text(62, y0 + h * 1.5 + gap, "high", fontsize=15, color=INK2, ha="center", va="center", rotation=90)
     ax.text(28, y0 + h + gap / 2, "Topological overlap: shared contacts?", fontsize=17, fontweight="bold", ha="center", va="center", rotation=90)
     ax.text(1248, 678, "Meet: overlapping stays in one cell", fontsize=13, color=INK2, ha="right", va="center")
-    ax.text(1248, 12, "Classes: RECAST.", fontsize=13, color=INK2, ha="right")
+    ax.text(1248, 12, f"In this data: regular = more than {threshold} of 74 days.", fontsize=13, color=INK2, ha="right")
     save(fig, "fig04_recast_classes")
 
 

@@ -1,0 +1,13 @@
+run,node_roles,node_ties,user_days,user_days_without_home_stay,share_without_home_stay,users
+all contacts,home|work,none|friend,357717,307825,0.86052662,41858
+all contacts,home,friend,332832,0,0.00000000,
+all contacts,home|other,friend|none,119379,0,0.00000000,
+all contacts,home|other,none|friend,109070,90242,0.82737691,31534
+all contacts,home|work,friend|friend,96598,0,0.00000000,
+all contacts,home|work|other,none|friend|none,52125,46021,0.88289688,23376
+crowds removed,home,friend,518180,0,0.00000000,
+crowds removed,home|work,none|friend,413381,364961,0.88286835,57961
+crowds removed,home|other,none|friend,207926,176248,0.84764772,55200
+crowds removed,home|work,friend|friend,168314,0,0.00000000,
+crowds removed,home|other,friend|none,117868,0,0.00000000,
+crowds removed,home|work|other,none|friend|none,38416,34602,0.90071845,22138

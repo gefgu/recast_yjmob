@@ -1,0 +1,19 @@
+all_contacts,crowds_removed,pairs
+Acquaintances,Acquaintances,551148
+Acquaintances,Friends,87195
+Acquaintances,Random,2400
+Acquaintances,no contact,1851981
+Bridges,Acquaintances,3218
+Bridges,Bridges,952
+Bridges,Friends,222563
+Bridges,Random,44
+Bridges,no contact,2199
+Friends,Acquaintances,76540
+Friends,Friends,429776
+Friends,Random,248
+Friends,no contact,198885
+Random,Acquaintances,4193328
+Random,Bridges,1856
+Random,Friends,156378
+Random,Random,1107091
+Random,no contact,3268398

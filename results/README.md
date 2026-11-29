@@ -74,7 +74,11 @@ from the repository root; `src/check_publishable.py` runs at the end.
   not listed there.
 - Partner histograms have an open top bin and no table or number reports a
   per-user maximum.
-- Counts of users between 1 and 9 in `numbers.json` read `"<10"`.
+- Counts of users between 1 and 9 in `numbers.json` read `"<10"`; counts within
+  9 of the total read `">99990"`.
+- Partner bands that would describe 1-9 users are merged with a neighbour (for
+  example `20+`) in `numbers.json` and `recast_sensitivity.csv`, and blank in the
+  side-by-side tables.
 - **Not checkable this way:** shares, quantiles and means in `numbers.json`
   (each is over large groups but no per-value user count is kept); the null
   columns (random graphs, not people); `daily_graph_stats.csv`,
@@ -108,7 +112,7 @@ from the repository root; `src/check_publishable.py` runs at the end.
 
 | file | columns |
 |---|---|
-| `recast_sensitivity.csv` | per `p_rnd` and `class`: `persistence_threshold_days` and `overlap_threshold` (both strictly greater); `edges`; `edge_share`; `share_users_<band>` partners per user (0, 1-4, ... 500+); `p25`, `median`, `p75`, `p90`, `p99`, `median_among_users_with_at_least_one`, `mean` |
+| `recast_sensitivity.csv` | per `p_rnd` and `class`: `persistence_threshold_days` and `overlap_threshold` (both strictly greater); `edges`; `edge_share`; `share_users_<band>` partners per user (0, 1-4, ... 500+); `merged_bands`, `merged_shares` (adjacent bands that would describe 1-9 users are merged: their own columns are empty and the combined share is here); `p25`, `median`, `p75`, `p90`, `p99`, `median_among_users_with_at_least_one`, `mean` |
 | `partners_per_user.csv` (friends per person) | `class`; `partners_low`, `partners_high` (empty = open top); `users`, 0 included |
 | `ccdf_persistence.csv` | `meeting_days_low`, `meeting_days_high`; `persistence_high`; `observed_edges`; `null_edges_pooled` (5 replicas); `observed_ccdf`, `null_ccdf` = P(days > `meeting_days_high`) |
 | `ccdf_overlap.csv` | `overlap` x; `observed_ccdf`, `null_ccdf` = P(overlap > x) |
@@ -136,6 +140,18 @@ from the repository root; `src/check_publishable.py` runs at the end.
 `elsewhere_no_work_that_day`, `elsewhere_user_has_no_work_cell`. "Work" here is
 the heuristic cell above. Categories are read from the person's stays: "no work
 that day" means no stay at the work cell, not that the person did not work.
+
+## Follow-up tables (`src/matched_baseline.py`, needs both runs)
+
+| file | columns |
+|---|---|
+| `matched_baseline.csv` | `run` (all contacts, crowds removed); `class`; `measure`; `with_partner` share of the person half hours with a partner; `pooled_usual` all stay time of everyone with a partner of the class; `matched_usual` the same person's usual share, averaged over those half hours, within the same half-hour slot and day type for places (person only for the two day measures); `matched_on`; `users` |
+| `crowd_label_changes.csv` | `all_contacts`, `crowds_removed` labels (or `no contact`); `pairs` |
+| `motif_inferred_home.csv` | for the six patterns of `motif_examples.csv`: `user_days`; `user_days_without_home_stay` (home node added by fastmob, not observed); `share_without_home_stay`; `users` among those days (empty when none) |
+
+Compare with `matched_usual` before stating a gap: the pooled value makes it look
+larger. `comparison_any_ping/` was post-processed once to apply the band-merging
+rule; its other values are unchanged.
 
 ## Motifs
 

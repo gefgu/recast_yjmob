@@ -202,8 +202,8 @@ recast/partners_per_user/Random/mean,3192.684180,1007.707300
 recast/partners_per_user/Random/distribution_share_of_users/0,0.000000,0.000000
 recast/partners_per_user/Random/distribution_share_of_users/1-4,0.000000,0.000000
 recast/partners_per_user/Random/distribution_share_of_users/5-19,0.000000,0.000000
-recast/partners_per_user/Random/distribution_share_of_users/20-99,0.000070,0.005300
-recast/partners_per_user/Random/distribution_share_of_users/100-499,0.010640,0.250280
+recast/partners_per_user/Random/distribution_share_of_users/20-99,,0.005300
+recast/partners_per_user/Random/distribution_share_of_users/100-499,,0.250280
 recast/partners_per_user/Random/distribution_share_of_users/500+,0.989290,0.744420
 meetings/by_class/Random/users_with_at_least_one,100000.000000,100000.000000
 meetings/by_class/Random/share_of_partner_links_held_by_top_1pct_users,0.034904,0.035547
