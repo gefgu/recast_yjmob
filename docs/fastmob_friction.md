@@ -16,9 +16,9 @@ synthetic data. Sizes quoted as "full run" are the 100,000-user dataset.
 08:00 earns no night time; in the snippet the gym visited at 22:00 becomes
 "home" and the real home "other".
 Workaround: one staypoint per 30-min ping (`src/places.py`). On the real data
-the two inputs disagree on the home or work cell of about 2% of users
+(unbroken runs of pings against 30-min pieces) the two inputs disagree on the home or work cell of about 2% of users
 (`numbers.json`, `places.merged_stay_input_comparison`), small here only because
-sparse data rarely yields long merged stays.
+sparse data rarely yields long unbroken runs.
 Suggestion: split each interval at the window boundaries inside the function.
 
 ### 2. Anyone with one weekday daytime visit has a "work" place **[R]**
@@ -47,9 +47,9 @@ Workaround: cut visits at midnight (`src/motifs.py`).
 
 ### 6. Every visit is a node **[measured]**
 On a 500 m cell trace most user-days have more than six distinct cells and get
-`motif_id = -1` (`numbers.json`, `motifs.all_cells_share_more_than_6_places`).
-A dwell filter is needed before calling; `create_activity_flag` does it, but
-nothing in the motifs documentation says so.
+`motif_id = -1` if every visited cell is passed in (`numbers.json`,
+`motifs.every_visited_cell_as_node_share_more_than_6_places`). The caller has to
+decide what a stay is first; nothing in the motifs documentation says so.
 
 ## Missing pieces that had to be built here
 
@@ -94,9 +94,11 @@ staypoints. For the random replicas this repo calls the private
 - **13.** `min_minutes_for_encounter` defaults to 5, but with 30-min bins every
   value from 1 to 30 gives the same graph and 31 needs two consecutive bins. **[R]**
   The input resolution deserves a line in the docs.
-- **14.** There is no helper for "presence on a time grid": turning pings into
-  intervals is left to the user, and the obvious `finished_at = next ping`
-  (used in `benchmarks/social_recast_yjmob.py`) invents co-presence across gaps.
+- **14.** There is no helper to build stays from gridded pings (same cell id,
+  gap cap, minimum number of pings), so `src/staydef.py` does it.
+  `stay_locations` works from coordinates with radius and duration rules and was
+  not used. The obvious `finished_at = next ping` (used in
+  `benchmarks/social_recast_yjmob.py`) invents co-presence across any gap.
 - **15.** `generate_global_locations` offers only H3. Using the dataset's own
   cells means building `Locations(..., scheme="external")` by hand, which works.
 

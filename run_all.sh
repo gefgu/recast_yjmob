@@ -10,7 +10,8 @@ cd "$(dirname "$0")"
 export YJMOB_PATH
 if [ -n "${FF_MAX_USERS:-}" ]; then echo "WARNING: pilot on uid < $FF_MAX_USERS; the network differs, do not publish"; fi
 mkdir -p logs "${FF_WORK:-work}" "${FF_RESULTS:-results}"
-rm -f "${FF_RESULTS:-results}"/*.csv "${FF_RESULTS:-results}"/numbers.json
+# dataset_cells.csv is read by the figures; prepare overwrites it in place
+find "${FF_RESULTS:-results}" -maxdepth 1 \( -name '*.csv' ! -name dataset_cells.csv -o -name numbers.json \) -delete
 rm -f "${FF_RESULTS:-results}"/robustness/*.csv "${FF_RESULTS:-results}"/robustness/numbers.json
 uv sync --frozen
 for stage in prepare recast places routine motifs; do
@@ -20,6 +21,9 @@ done
 if [ "${FF_ROBUSTNESS:-0}" = "1" ]; then
     echo "=== robustness"
     /usr/bin/time -f "robustness: wall %es, peak rss %MkB" uv run --frozen python src/robustness.py 2>&1 | tee logs/robustness.log
+fi
+if [ -f "${FF_RESULTS:-results}/comparison_any_ping/numbers.json" ]; then
+    uv run --frozen python src/compare_definitions.py
 fi
 uv run --frozen python src/check_publishable.py
 for snippet in snippets/*.py; do

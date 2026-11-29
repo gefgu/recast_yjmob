@@ -6,8 +6,18 @@ from the repository root; `src/check_publishable.py` runs at the end.
 
 ## Read this first
 
-- A **meeting** is two users in the same 500 m cell in the same 30-minute bin.
-  It is a proxy for co-presence. Nobody observed two people meeting.
+- **Stay** (the one presence definition, `src/staydef.py`): for one user, within
+  one day, successive observed pings in the same cell, no other cell observed in
+  between, at most 2 missing half hours (1 hour) between neighbouring pings, at
+  least 2 pings. It covers first to last bin inclusive, so the missing bins
+  between count as presence (**filled**, inferred; see
+  `dataset.filled_share_of_stay_time`). A single-ping visit is not a stay. The
+  same stays drive RECAST, meeting statistics, routine, baselines and motifs.
+- Home/work labels and the dataset tables (map, days, slots) use **all observed
+  pings**, not only stay time.
+- A **meeting** is two users both in a stay in the same 500 m cell with at least
+  one shared half hour. It is a proxy for co-presence, partly inferred where a
+  half hour is filled. Nobody observed two people meeting.
 - A **contact** (edge, pair) is two users with at least one meeting in the
   period. 74 days are analysed: day 27 is excluded, as the dataset descriptor
   advises.
@@ -35,9 +45,9 @@ from the repository root; `src/check_publishable.py` runs at the end.
   It is kept for comparison and always named.
 - **meeting days** = distinct days with a meeting (= persistence x 74).
   **meeting hours** = shared half hours x 0.5. Both are per pair.
-- **Baselines** are all observed half hours of the users who have at least one
-  partner of that class. Compare with the baseline before saying that meetings
-  concentrate somewhere.
+- **Baselines** are all stay half hours (time that can create contacts) of the
+  users who have at least one partner of that class. Compare with the baseline
+  before saying that meetings concentrate somewhere.
 - **t** is the half-hour slot 0-47; **d** the day index 0-74 (27 absent);
   **x, y** the dataset's grid indices 1-200 (x grows northwards, y eastwards). **working_day** is derived from the
   data (share of the day's pings in slots 14-17 above 0.11), not from a calendar.
@@ -79,8 +89,8 @@ from the repository root; `src/check_publishable.py` runs at the end.
 |---|---|
 | `dataset` | pings, users, days, excluded days, cells, stays, observed bins per user-day, working-day detection |
 | `places` | users without a home / work cell, label support, share of observed time per label, agreement with merged-stay input, night pings relative to the home cell |
-| `recast` | thresholds, edge counts, partner distributions by class (with `by_p_rnd`), per-class meeting days and overlap, observed vs random graph statistics |
-| `meetings` | per class, person-weighted: context, routine, hour of day, days without work, non-working days, and `baseline_users_with_this_class`; `pair_weighted` and `crowding` sub-sections |
+| `recast` | thresholds, edge counts, users without any stay (zero partners, still counted), partner distributions by class (with `by_p_rnd`), per-class meeting days and overlap, observed vs random graph statistics |
+| `meetings` | per class, with the share of co-presence resting on filled half hours; person-weighted: context, routine, hour of day, days without work, non-working days, and `baseline_users_with_this_class`; `pair_weighted` and `crowding` sub-sections |
 | `motifs` | shares over all observed user-days (and, labelled, over user-days with a motif), motif subsets, user-days meeting a friend, coverage |
 
 ## Dataset and home / work
@@ -124,24 +134,28 @@ from the repository root; `src/check_publishable.py` runs at the end.
 `elsewhere_before_work`, `elsewhere_between_work`,
 `elsewhere_after_work_before_home`, `elsewhere_after_returning_home`,
 `elsewhere_no_work_that_day`, `elsewhere_user_has_no_work_cell`. "Work" here is
-the heuristic cell above; "no work that day" means none was observed.
+the heuristic cell above. Categories are read from the person's stays: "no work
+that day" means no stay at the work cell, not that the person did not work.
 
 ## Motifs
 
-A motif uses stops only (visits of at least 60 minutes, cut at midnight).
-Shares are over **all observed user-days**; `motif_id` -2 = no stop observed that
-day, -3 = the user never has a stop at home so fastmob returns nothing,
--1 = more than 6 places. Columns named `..._with_a_motif` condition on
-`motif_id >= -1`.
+A motif's places are the user's stays of that day (no further filter). Shares are
+over **all observed user-days**; `motif_id` -2 = no stay that day, -3 = the user
+never has a stay at home so fastmob returns nothing, -1 = more than 6 places.
+Columns named `..._with_a_motif` condition on `motif_id >= -1`.
 
-**Only about 55% of friend co-presence falls at a place that is a motif node**
-(`motifs.friend_copresence_share_at_motif_nodes`); the rest is at cells visited
-for under an hour. Node annotations also include meetings at that place at any
-time of that day. "No friend at a node" does not mean no friend was met.
+**Home is always a node**, even on days when the user had no stay there: fastmob
+starts and ends each day's walk at home. Co-presence now happens only during
+stays, so nearly every friend half hour falls at a node of that user-day
+(`motifs.friend_copresence_share_at_motif_nodes`); the part missing is users who
+never stay at home. Not all of it reaches a published pattern:
+`..._in_published_motif_ids` excludes days with more than 6 places, and
+`..._at_the_home_node` says how much is at home. A node's tie is "met at this
+place at some time that day".
 
 | file | columns |
 |---|---|
-| `motif_distribution.csv` | `subset`; `motif_id`; `nodes`; `edges` (`from>to`, node 0 = home); `count`; `percentage_of_all_observed_user_days` (of the subset); `percentage_of_user_days_with_a_motif`; `users`. Subsets: `all`, `well_observed` (24+ bins), `working_day`, `non_working_day`, `friend_met`, `user_has_friend_but_not_met`, `user_has_no_friend`, `well_observed_friend_met`, `well_observed_friend_not_met`, `all_cells_no_dwell_filter` (every visited cell is a node; percentages over the user-days fastmob returns) |
+| `motif_distribution.csv` | `subset`; `motif_id`; `nodes`; `edges` (`from>to`, node 0 = home); `count`; `percentage_of_all_observed_user_days` (of the subset); `percentage_of_user_days_with_a_motif`; `users`. Subsets: `all`, `well_observed` (24+ bins), `working_day`, `non_working_day`, `friend_met`, `user_has_friend_but_not_met`, `user_has_no_friend`, `well_observed_friend_met`, `well_observed_friend_not_met` |
 | `motif_social_patterns.csv` | `pattern_id`; `motif_id`; `nodes`; `edges`; `node_roles`; `node_ties` (`none`, `friend`, `bridge`, `acquaintance`; Random counts as none); `user_days`; `users`; `share_of_all_observed_user_days`; `share_of_user_days_with_a_motif`; `working_day_fraction`; `well_observed_fraction` |
 | `motif_social_timing.csv` | 100 most frequent patterns: `pattern_id`; `canonical_node`; `tie`; `hour_band`; `routine`; `user_days`; `users` |
 | `motif_examples.csv` | most frequent patterns with a friend node, for abstract diagrams |
@@ -154,11 +168,11 @@ read differences between them as an effect of friends.
 Made by `src/robustness.py` (`FF_ROBUSTNESS=1 ./run_all.sh`, or
 `uv run python src/robustness.py` once the headline run has left `work/`).
 
-**Rule.** The cap is the 95th percentile of the number of observed users in "my
-cell, this half hour", over all observed person half hours (`numbers.json`
+**Rule.** The cap is the 95th percentile of the number of users staying in "my
+cell, this half hour", over all stay person half hours (`numbers.json`
 `filter`). A (cell, half hour) group above the cap creates no contact for any
 member. RECAST is rerun from scratch with its own null and thresholds. Home/work
-labels, routine categories and motif stops still use all observations. The cap
+labels, routine categories and motif stays are unchanged. The cap
 counts observed users, so it is a property of this sample, not a real crowd size.
 The percentile was chosen after the headline crowding diagnostics had been seen,
 so it was not blind to them; it was fixed before any filtered result. Only one
@@ -168,5 +182,15 @@ cap was run.
 |---|---|
 | `headline_vs_robustness.csv` | `metric` (path into `numbers.json`); `headline`; `robustness`. The side-by-side table |
 | `crowd_distribution.csv` | `people_in_cell`; `cell_half_hours`, `person_half_hours`, `pair_half_hours` of that size and cumulative shares |
-| `numbers.json` | `filter` plus `recast`, `meetings`, `motifs` as above. No `mean_daily_clustering`. Baselines are restricted to observed time that can create contacts |
+| `numbers.json` | `filter` plus `recast`, `meetings`, `motifs` as above. No `mean_daily_clustering`. Baselines are restricted to stay time that can create contacts |
 | other CSVs | as the headline files; no clustering column in the graph statistics |
+
+## comparison_any_ping/ and any_ping_vs_stays.csv
+
+`comparison_any_ping/` holds the frozen outputs of the earlier run in which every
+observed ping was presence (consecutive bins in a cell merged, no gap filling, no
+two-ping minimum; motifs used visits of 60 minutes or more). It is not rebuilt by
+`run_all.sh`; its definitions are those of the commit that added it.
+`any_ping_vs_stays.csv` (`metric`, `any_ping`, `stays`, `any_ping_robustness`,
+`stays_robustness`) puts the headline metrics side by side. The two robustness
+caps are computed on their own presence definitions.

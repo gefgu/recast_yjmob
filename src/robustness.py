@@ -1,11 +1,11 @@
 """Robustness run: no contacts from crowded cells.
 
 Rule, fixed before the run and computed without looking at any contact class:
-the cap is the 95th percentile of "number of observed users in my cell during
-this half hour", taken over all observed person half hours. A (cell, half hour)
+the cap is the 95th percentile of "number of users staying in my cell during
+this half hour", taken over all stay person half hours (staydef.py). A (cell, half hour)
 group above the cap creates no contact for any of its members, so about 5% of
-observed presence stops counting. Everything else is unchanged: RECAST (own null
-model and thresholds), home/work labels, routine categories and motif stops.
+stay time stops counting. Everything else is unchanged: RECAST (own null
+model and thresholds), home/work labels, routine categories and motif stays.
 
 Needs the work/ directory of a finished headline run. Writes results/robustness/
 and never touches the headline files. FF_CROWD_QUANTILE changes the percentile.
@@ -31,7 +31,8 @@ SRC = Path(__file__).resolve().parent
 
 
 def filtered_inputs(work: Path, results: Path) -> dict:
-    pings = pl.read_parquet(C.WORK / "pings.parquet").with_columns(people=pl.len().over("location_id", "bin"))
+    # the crowd is the number of users with a stay covering that cell and half hour
+    pings = pl.read_parquet(C.WORK / "stay_bins.parquet").with_columns(people=pl.len().over("location_id", "bin"))
     dist = pings.group_by("people").agg(person_bins=pl.len()).sort("people")
     people = dist["people"].to_numpy().astype(np.int64)
     person_bins = dist["person_bins"].to_numpy().astype(np.int64)
@@ -50,8 +51,8 @@ def filtered_inputs(work: Path, results: Path) -> dict:
             "cumulative_share_pair_half_hours": np.cumsum(pairs) / pairs.sum(),
         }
     )
-    # a group of fewer than 10 people is published only if such groups together involve 10 or more
-    assert (person_bins >= C.MIN_CELL_USERS).all() or (people[person_bins < C.MIN_CELL_USERS] >= C.MIN_CELL_USERS).all()
+    # sizes under 10 are kept only when enough separate groups share them
+    table = table.filter((pl.col("people_in_cell") >= C.MIN_CELL_USERS) | (pl.col("cell_half_hours") >= C.MIN_PAIRS))
     table.write_csv(results / "crowd_distribution.csv", float_precision=8)
     kept = pings.filter(pl.col("people") <= cap).drop("people")
     merge_stays(kept).write_parquet(work / "stays.parquet")
@@ -75,7 +76,7 @@ def get(data: dict, path: str):
     return data if isinstance(data, (int, float)) else None
 
 
-def comparison(headline: dict, robust: dict) -> pl.DataFrame:
+def comparison(headline: dict, robust: dict, extra: list[str] = []) -> pl.DataFrame:
     metrics = [
         "recast/observed_edges",
         "recast/persistence_threshold_days",
@@ -110,15 +111,17 @@ def comparison(headline: dict, robust: dict) -> pl.DataFrame:
         metrics += [m + t for t in times]
         metrics += [m + "baseline_users_with_this_class/" + t for t in times]
         metrics += [m + f"pair_weighted/context_share_of_pair_half_hours/{c}" for c in contexts]
+    metrics += [f"motifs/friend_copresence_share_{k}" for k in ("at_motif_nodes", "at_the_home_node", "in_published_motif_ids")]
     metrics += [
         "motifs/share_of_all_observed_user_days_meeting_a_friend",
         "motifs/share_of_all_observed_user_days_meeting_a_friend_among_users_with_friends",
         "motifs/share_of_all_observed_user_days_meeting_a_bridge",
-        "motifs/friend_copresence_share_at_motif_nodes",
     ]
     for subset in ("all", "friend_met", "user_has_no_friend"):
         metrics += [f"motifs/subsets/{subset}/of_all_observed_user_days/{k}"
-                    for k in ("share_no_stop_observed", "share_home_only", "share_two_places", "share_three_places")]
+                    for k in ("share_no_stay_observed", "share_never_a_home_stay", "share_home_only", "share_two_places",
+                              "share_three_places", "share_more_than_6_places")]
+    metrics = [*extra, *metrics]
     rows = [{"metric": m, "headline": get(headline, m), "robustness": get(robust, m)} for m in metrics]
     return pl.DataFrame(rows, schema={"metric": pl.String, "headline": pl.Float64, "robustness": pl.Float64}, strict=False)
 
@@ -132,7 +135,8 @@ def main() -> None:
     results.mkdir(parents=True, exist_ok=True)
     for old in [*results.glob("*.csv"), *results.glob("*.json")]:
         old.unlink()
-    for name in ("cells.parquet", "days.parquet", "pings.parquet", "places.parquet", "weak_work_users.parquet"):
+    for name in ("cells.parquet", "days.parquet", "pings.parquet", "places.parquet", "weak_work_users.parquet",
+                 "stay_table.parquet", "stay_bins.parquet"):
         shutil.copyfile(C.WORK / name, work / name)
     with C.Stage("crowd filter"):
         info = filtered_inputs(work, results)

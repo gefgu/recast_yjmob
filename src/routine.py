@@ -13,8 +13,9 @@ For context, a person half hour with several partners is split between the
 contexts of those partners, so it still counts once.
 
 "work" is the most frequent weekday daytime cell, not a verified workplace.
-Baselines are all observed half hours of the users who have at least one partner
-of the class.
+Presence is stay time (staydef.py). Baselines are all stay half hours of the
+users who have at least one partner of the class (in the robustness run, only
+those that can create contacts).
 """
 
 from __future__ import annotations
@@ -55,17 +56,21 @@ ROUTINE = [
 
 
 def prepare_person_bins() -> pl.DataFrame:
-    """Every observed bin with its purpose and routine category."""
+    """Every half hour of stay time with its purpose and routine category.
+
+    Routine categories (before work, after work, no work that day) are read from
+    the person's stays; home and work cells come from places.py.
+    """
     places = pl.read_parquet(C.WORK / "places.parquet").with_columns(
         purpose=pl.col("purpose").replace_strict(dict(zip(C.PURPOSES, range(3))), return_dtype=pl.UInt8)
     )
     has_work = places.filter(pl.col("purpose") == W).select("uid", has_work=pl.lit(True))
-    pings = pl.read_parquet(C.WORK / "pings.parquet")
+    covered = pl.read_parquet(C.WORK / "stay_bins.parquet")
     if C.CROWD_CAP:
-        # routine categories still use every observed bin; only contacts are restricted
-        pings = pings.with_columns(eligible=pl.len().over("location_id", "bin") <= C.CROWD_CAP)
+        # routine categories still use all stay time; only contacts are restricted
+        covered = covered.with_columns(eligible=pl.len().over("location_id", "bin") <= C.CROWD_CAP)
     df = (
-        pings.join(places, on=["uid", "location_id"], how="left")
+        covered.join(places, on=["uid", "location_id"], how="left")
         .with_columns(d=(pl.col("bin") // C.BINS_PER_DAY).cast(pl.UInt8), t=(pl.col("bin") % C.BINS_PER_DAY).cast(pl.UInt8))
         .drop("bin")
         .join(has_work, on="uid", how="left")
@@ -98,7 +103,7 @@ def prepare_person_bins() -> pl.DataFrame:
         .cast(pl.UInt8)
     )
     return df.with_columns(routine=routine, work_observed=pl.col("first_work").is_not_null()).select(
-        "uid", "location_id", "d", "t", "purpose", "routine", "work_observed", *(["eligible"] if C.CROWD_CAP else [])
+        "uid", "location_id", "d", "t", "purpose", "routine", "work_observed", "observed", *(["eligible"] if C.CROWD_CAP else [])
     )
 
 
@@ -115,7 +120,7 @@ def load_pair_lookup():
 
 def day_pairs(day: pl.DataFrame, keys: np.ndarray) -> pl.DataFrame:
     """Self-join one day on (t, cell); returns pair_bins with each pair's edge row."""
-    left = day.select("t", "location_id", "uid", "purpose", "routine", "work_observed")
+    left = day.select("t", "location_id", "uid", "purpose", "routine", "work_observed", "observed")
     pairs = left.join(left, on=["t", "location_id"], suffix="_b").filter(pl.col("uid") < pl.col("uid_b"))
     k = pairs["uid"].to_numpy().astype(np.int64) << 32 | pairs["uid_b"].to_numpy().astype(np.int64)
     idx = np.searchsorted(keys, k)
@@ -214,7 +219,8 @@ def main() -> None:
     seen_context_days = Seen((4, 6, 2), users)
     acc = {name: [] for name in (
         "routine_person", "routine_sides", "base", "context_person", "context_pair",
-        "occupancy_person", "occupancy_pair", "cell_person", "cell_pair", "context_days", "meetings")}
+        "occupancy_person", "occupancy_pair", "cell_person", "cell_pair", "context_days", "meetings",
+        "filled_person", "filled_pair")}
     routine_keys = ["class", "routine", "work_observed", "t"]
 
     with C.Stage("meetings, day by day"):
@@ -245,17 +251,21 @@ def main() -> None:
             shared = ["class", "context", "t", "location_id"]
             sides = pl.concat(
                 [
-                    pairs.select("uid", *shared, routine="routine", work_observed="work_observed"),
-                    pairs.select(pl.col("uid_b").alias("uid"), *shared, routine="routine_b", work_observed="work_observed_b"),
+                    pairs.select("uid", *shared, routine="routine", work_observed="work_observed", observed="observed"),
+                    pairs.select(pl.col("uid_b").alias("uid"), *shared, routine="routine_b", work_observed="work_observed_b",
+                                 observed="observed_b"),
                 ]
             )
             # one row per person half hour, class and context, weights summing to SCALE per person half hour
             weighted = (
-                sides.group_by("uid", "t", "class", "location_id", "routine", "work_observed", "context")
+                sides.group_by("uid", "t", "class", "location_id", "routine", "work_observed", "observed", "context")
                 .agg(partners=pl.len().cast(pl.Int64))
                 .with_columns(weight=(pl.col("partners") * SCALE / pl.col("partners").sum().over("uid", "t", "class")).round().cast(pl.Int64))
             )
-            persons = weighted.select("uid", "t", "class", "location_id", "routine", "work_observed").unique()
+            persons = weighted.select("uid", "t", "class", "location_id", "routine", "work_observed", "observed").unique()
+            # inferred time: how much co-presence rests on a filled half hour
+            acc["filled_person"].append(persons.group_by("class").agg(n=pl.len(), filled=(~pl.col("observed")).sum()))
+            acc["filled_pair"].append(pairs.group_by("class").agg(n=pl.len(), filled=(~(pl.col("observed") & pl.col("observed_b"))).sum()))
 
             acc["routine_person"].append(persons.group_by(routine_keys).agg(n=pl.len()).with_columns(flag))
             acc["routine_sides"].append(sides.group_by(routine_keys).agg(n=pl.len()).with_columns(flag))
@@ -418,6 +428,10 @@ def main() -> None:
             per_cell = np.sort(per_class(frame, k)["n"].to_numpy())[::-1]
             return float(per_cell[:100].sum() / per_cell.sum()), int(np.searchsorted(np.cumsum(per_cell), per_cell.sum() / 2) + 1)
 
+        def filled_share(name: str, k: int) -> float:
+            part = pl.concat(acc[name]).filter(pl.col("class") == k)
+            return float(part["filled"].sum() / part["n"].sum())
+
         def baseline(group: int) -> dict:
             frame = base.filter(pl.col("group") == group)
             n_users = users if group == ALL_USERS else int(has_partner[group].sum())
@@ -440,6 +454,8 @@ def main() -> None:
             summary[name] = describe_time(person_k, "n", allowed) | {
                 "person_half_hours": int(person_k["n"].sum()),
                 "context_share": shares(context_k, "context", "n", CONTEXT_LABELS),
+                "share_of_person_half_hours_on_a_filled_bin": filled_share("filled_person", k),
+                "share_of_pair_half_hours_with_a_filled_side": filled_share("filled_pair", k),
                 "baseline_users_with_this_class": baseline(k),
                 "users_with_at_least_one": C.censor(have.size),
                 "partner_counts_by_p_rnd": recast_numbers[name]["by_p_rnd"],
@@ -472,7 +488,7 @@ def main() -> None:
             {
                 "p_rnd": C.P_RND,
                 "unit": "person half hours unless the key says pair",
-                "baseline_is": "observed time that can create contacts" if C.CROWD_CAP else "all observed time",
+                "baseline_is": "stay time that can create contacts",
                 "total_pair_half_hours": int(pair_bins.astype(np.int64).sum()),
                 "by_class": summary,
                 "baseline_all_users": baseline(ALL_USERS),

@@ -1,12 +1,15 @@
 """Home / work / other per (user, cell) with fastmob's Locations.identify.
 
+Home and work use ALL observed pings, not only stay time: they describe where a
+user is seen, not when contacts can be made.
+
 "work" means the cell, other than home, with the most weekday 08:00-18:00
 observations. It is not a verified workplace.
 
 fastmob's rule (method="freq") gives a whole staypoint's duration to the hour
 and weekday of its *start*. With merged stays, an overnight stay that starts at
 18:00 earns no night time at all. Passing one staypoint per 30-min bin makes the
-same library rule count each half hour where it belongs. The merged-stay variant
+same library rule count each half hour where it belongs. The variant with unbroken runs of pings
 is also computed and the disagreement reported.
 """
 
@@ -38,7 +41,7 @@ def main() -> None:
         gc.collect()
     places.write_parquet(C.WORK / "places.parquet")
     with C.Stage("identify on merged stays (comparison only)"):
-        merged = labels(locations, fm.merged_staypoints(real_days=True))
+        merged = labels(locations, fm.consecutive_ping_staypoints())
         gc.collect()
 
     n_users = places["uid"].n_unique()

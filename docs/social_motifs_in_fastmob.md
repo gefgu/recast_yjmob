@@ -35,7 +35,6 @@ social = social_motifs(
     ties=result,                              # any (uid_a, uid_b, label) table
     contacts=contacts,
     priority=("Friends", "Bridges", "Acquaintances"),
-    min_dwell_minutes=60,
 )
 # social: uid, date, motif_id, social_motif_id, node_roles, node_ties
 social_motif_distribution(social, min_users=10)   # aggregated, rare patterns withheld
@@ -98,7 +97,8 @@ Step 1 is worth doing first by itself.
 
 - Should a stay that crosses midnight count in both days? Today it counts only on
   its start date; changing it alters existing motif results.
-- Should a minimum dwell be part of `daily_motifs`? On a 500 m cell trace most
-  user-days exceed 6 nodes without it.
+- Should stay construction (gap cap, minimum pings) be part of `daily_motifs`?
+  On a 500 m cell trace most user-days exceed 6 nodes if every visited cell is
+  passed in.
 - Publishing: annotated patterns are far more identifying than plain motifs, so a
   `min_users` suppression default is advisable.

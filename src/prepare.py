@@ -1,7 +1,8 @@
-"""Raw pings -> merged stays, global 500 m cells and dataset-level aggregates.
+"""Raw pings -> stays, global 500 m cells and dataset-level aggregates.
 
-Presence rule: every ping covers its own 30-min bin. Consecutive bins in the
-same cell merge into one stay. A stay is never stretched to the next ping.
+Presence is defined by stays (src/staydef.py): successive pings in one cell with
+gaps of at most one hour, within a day, at least two pings. Dataset-level tables
+(map, days, slots) and home/work identification use all observed pings.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import polars as pl
 
 import common as C
 from grid import grid_indices
+from staydef import MAX_MISSING_BINS, MIN_PINGS, stay_bins, stay_table
 
 
 def load_pings() -> tuple[pl.DataFrame, int]:
@@ -32,11 +34,12 @@ def load_pings() -> tuple[pl.DataFrame, int]:
     return df, total - df.height
 
 
-def merge_stays(pings: pl.DataFrame) -> pl.DataFrame:
-    """Consecutive bins in the same cell become one stay. ``pings`` is sorted by (uid, bin).
+def merge_stays(bins: pl.DataFrame, compact: bool = True) -> pl.DataFrame:
+    """Consecutive bins in the same cell become one interval. ``bins`` is sorted by (uid, bin).
 
-    Stay times skip the excluded days (later days move back), so that RECAST's
-    time steps are exactly the days analysed, with no empty day in persistence.
+    With ``compact``, times skip the excluded days (later days move back), so that
+    RECAST's time steps are exactly the days analysed, with no empty day in
+    persistence.
     """
     new_stay = (
         (pl.col("uid") != pl.col("uid").shift())
@@ -46,10 +49,10 @@ def merge_stays(pings: pl.DataFrame) -> pl.DataFrame:
     origin = pl.lit(C.EPOCH).str.to_datetime(time_unit="us")
     to_time = lambda e: origin + pl.duration(minutes=e.cast(pl.Int64) * C.BIN_MIN, time_unit="us")
     skipped = sum(
-        (pl.col("first_bin") // C.BINS_PER_DAY > day).cast(pl.Int64) * C.BINS_PER_DAY for day in C.EXCLUDED_DAYS
+        (pl.col("first_bin") // C.BINS_PER_DAY > day).cast(pl.Int64) * C.BINS_PER_DAY for day in (C.EXCLUDED_DAYS if compact else ())
     )
     stays = (
-        pings.with_columns(new_stay.cum_sum().alias("stay"))
+        bins.with_columns(new_stay.cum_sum().alias("stay"))
         .group_by("stay", maintain_order=True)
         .agg(
             pl.col("uid").first(),
@@ -64,7 +67,7 @@ def merge_stays(pings: pl.DataFrame) -> pl.DataFrame:
         )
         .drop("stay")
     )
-    assert stays["n_bins"].sum() == pings.height
+    assert stays["n_bins"].sum() == bins.height
     return stays
 
 
@@ -89,7 +92,12 @@ def main() -> None:
         cells.write_parquet(C.WORK / "cells.parquet")
 
     with C.Stage("stays"):
-        stays = merge_stays(pings)
+        table = stay_table(pings)
+        covered = stay_bins(table, pings)
+        table.write_parquet(C.WORK / "stay_table.parquet")
+        covered.write_parquet(C.WORK / "stay_bins.parquet")
+        # RECAST input: the covered bins as intervals
+        stays = merge_stays(covered)
         stays.write_parquet(C.WORK / "stays.parquet")
 
     with C.Stage("dataset aggregates"):
@@ -149,7 +157,13 @@ def main() -> None:
                 "bin_minutes": C.BIN_MIN,
                 "cells_occupied": cells.height,
                 "cells_published_min_users": published.height,
-                "stays_after_merging": stays.height,
+                "stay_definition": {"max_missing_half_hours": MAX_MISSING_BINS, "min_pings": MIN_PINGS, "within_one_day": True},
+                "stays": table.height,
+                "share_of_pings_in_stays": float(covered["observed"].sum() / pings.height),
+                "share_of_observed_user_days_with_a_stay": covered.select("uid", pl.col("bin") // C.BINS_PER_DAY).unique().height / per_user_day.height,
+                "stay_person_half_hours": covered.height,
+                "filled_share_of_stay_time": float((~covered["observed"]).mean()),
+                "users_without_any_stay": C.censor(n_users - table["uid"].n_unique()),
                 "median_observed_bins_per_user_day": float(per_user_day["bins"].median()),
                 "observed_user_days": per_user_day.height,
                 "working_days_data_driven": int(daily["working_day"].sum()),

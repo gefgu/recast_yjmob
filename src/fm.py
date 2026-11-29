@@ -6,6 +6,7 @@ import polars as pl
 from fastmob import Locations, Staypoints
 
 import common as C
+from prepare import merge_stays
 
 
 def cells() -> pl.DataFrame:
@@ -17,22 +18,16 @@ def global_locations() -> Locations:
     return Locations(cells(), scope="global", scheme="external")
 
 
-def merged_staypoints(real_days: bool = False) -> Staypoints:
-    """Merged stays. No coordinates: places come from the Locations catalogue.
-
-    Stored times skip the excluded days (for RECAST). ``real_days`` puts later
-    stays back on their own day, for anything that looks at weekdays.
-    """
+def merged_staypoints() -> Staypoints:
+    """The RECAST input: stays as intervals. No coordinates: places come from the catalogue."""
     stays = pl.read_parquet(C.WORK / "stays.parquet", columns=["uid", "location_id", "started_at", "finished_at"])
-    if real_days:
-        origin = pl.lit(C.EPOCH).str.to_datetime(time_unit="us")
-        for day in sorted(C.EXCLUDED_DAYS):
-            late = pl.col("started_at") >= origin + pl.duration(days=day)
-            stays = stays.with_columns(
-                pl.when(late).then(pl.col(name) + pl.duration(days=1)).otherwise(pl.col(name)).alias(name)
-                for name in ("started_at", "finished_at")
-            )
     return Staypoints(stays, uid_col="uid")
+
+
+def consecutive_ping_staypoints() -> Staypoints:
+    """Unbroken runs of pings, on their own days. Only used to compare home/work inputs."""
+    runs = merge_stays(pl.read_parquet(C.WORK / "pings.parquet"), compact=False)
+    return Staypoints(runs.select("uid", "location_id", "started_at", "finished_at"), uid_col="uid")
 
 
 def bin_staypoints() -> Staypoints:

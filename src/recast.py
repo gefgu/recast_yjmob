@@ -136,9 +136,9 @@ def main() -> None:
         library_thresholds = (result.persistence_threshold, result.overlap_threshold)
         del result
         gc.collect()
-    node_count = int(max(edge_a.max(), edge_b.max())) + 1
-    node_count = max(node_count, n_users)
-    assert node_count == n_users, "uids must be 0..n-1"
+    # Users without any stay are not RECAST nodes; they still count, with zero partners.
+    node_count = n_users
+    assert int(max(edge_a.max(), edge_b.max())) < n_users, "uids must be 0..n-1"
     assert np.array_equal(class_codes(persistence, overlap, *library_thresholds), classes)
     meeting_days = np.rint(persistence.astype(np.float64) * time_steps).astype(np.uint8)
     pl.DataFrame(
@@ -147,7 +147,7 @@ def main() -> None:
 
     with C.Stage("event graphs"):
         graph = temporal_graph_from_staypoints(staypoints, locations, min_minutes_for_encounter=C.MIN_ENCOUNTER_MIN)
-        assert graph.node_count == node_count and graph.time_steps == time_steps
+        assert graph.node_count <= node_count and graph.time_steps == time_steps
         del staypoints, locations
         gc.collect()
 
@@ -157,6 +157,7 @@ def main() -> None:
 
     with C.Stage("t_rnd replicas"):
         replicas = t_rnd(graph, random_replicates=C.REPLICAS, seed=C.SEED)
+        nodes_with_stays = graph.node_count
         del graph
         gc.collect()
 
@@ -299,6 +300,7 @@ def main() -> None:
             "recast",
             {
                 "users": node_count,
+                "users_without_any_stay": C.censor(node_count - nodes_with_stays),
                 "time_steps_days": time_steps,
                 "p_rnd": C.P_RND,
                 "random_replicates": C.REPLICAS,

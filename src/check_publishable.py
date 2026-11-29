@@ -45,7 +45,8 @@ def check_numbers(node, path, problems):
 
 def main() -> None:
     problems = []
-    folders = [C.RESULTS] + ([C.RESULTS / "robustness"] if (C.RESULTS / "robustness").is_dir() else [])
+    candidates = ("robustness", "comparison_any_ping", "comparison_any_ping/robustness")
+    folders = [C.RESULTS] + [C.RESULTS / name for name in candidates if (C.RESULTS / name).is_dir()]
     for folder in folders:
         for path in sorted(folder.glob("*.csv")):
             table = pl.read_csv(path, infer_schema_length=None)
