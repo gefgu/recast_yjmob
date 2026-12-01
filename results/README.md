@@ -2,7 +2,7 @@
 
 Aggregates only. No file has a user identifier or a calendar date, and no row is
 a trace. The only coordinates are cell centres in `dataset_cells.csv`. Rebuild with `YJMOB_PATH=... FF_ROBUSTNESS=1 ./run_all.sh`
-from the repository root; `src/check_publishable.py` runs at the end.
+from the repository root. This writes to a fresh local directory and runs `src/check_publishable.py` at the end.
 
 ## Read this first
 
@@ -54,7 +54,7 @@ from the repository root; `src/check_publishable.py` runs at the end.
 
 ## Limitations to carry into any text
 
-- The random null (T-RND) keeps each user's daily degree and nothing else. It
+- The random null (T-RND) preserves each user's daily degree in expectation. It
   has **no geography**: any two users are as likely to be paired as two who live
   and move in the same area. Spatial structure alone can therefore look
   significant.
@@ -86,6 +86,8 @@ from the repository root; `src/check_publishable.py` runs at the end.
   or all pairs (the overlap CCDF is blanked where fewer than 37 pairs remain);
   differencing between tables, or between headline and robustness, was not
   analysed.
+
+`native_parity.json` records the native-build comparison on the same canonical inputs. See [the reproduction notes](../docs/reproduction.md) for the six settings and how to rerun them.
 
 ## numbers.json
 

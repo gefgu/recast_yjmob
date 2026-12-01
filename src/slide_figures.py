@@ -149,41 +149,47 @@ def stay_rule():
     save(fig, "stay_rule")
 
 
-def aggregate():
+def aggregate(*, random=False):
     W, H = 760, 460
+    days = (
+        [("A", "D"), ("B", "C"), ("C", "E"), ("D", "F")],
+        [("A", "B"), ("A", "E"), ("B", "D"), ("C", "F")],
+        [("A", "C"), ("B", "E"), ("C", "D"), ("E", "F")],
+    ) if random else F.DAYS
+    styles = ("#414956", "#707a88", "#a7b0be") if random else F.DAY_STYLES
     fig = new(W, H)
     ax = full(fig, W, H)
 
     def place(center, sx, sy):
         return {p: (center[0] + sx * x, center[1] + sy * y) for p, (x, y) in F.LAYOUT.items()}
 
-    for i, day in enumerate(F.DAYS):
+    for i, day in enumerate(days):
         bottom = 314 - 156 * i
         F.box(ax, 2, bottom, 280, 144)
         ax.text(14, bottom + 122, f"Day {i + 1}", fontsize=13, fontweight="bold", va="center")
-        ax.plot([16, 46], [bottom + 102] * 2, color=F.DAY_STYLES[i], lw=4, solid_capstyle="round")
+        ax.plot([16, 46], [bottom + 102] * 2, color=styles[i], lw=4, solid_capstyle="round")
         xy = place((172, bottom + 84), 86, 66)
         for a, b in day:
-            ax.plot(*zip(xy[a], xy[b]), color=F.DAY_STYLES[i], lw=3, zorder=1)
+            ax.plot(*zip(xy[a], xy[b]), color=styles[i], lw=3, zorder=1)
         for p in F.PEOPLE:
             F.node(ax, xy[p], p, r=14, fontsize=12)
     F.arrow(ax, (298, 228), (360, 228))
     ax.text(329, 248, "join", fontsize=13, color=F.INK2, ha="center")
     xy = place((562, 248), 170, 165)
-    ax.text(562, 438, "Aggregate: one line per day linked", fontsize=14, fontweight="bold", ha="center")
+    ax.text(562, 438, "Random aggregate" if random else "Aggregate: one line per day linked", fontsize=14, fontweight="bold", ha="center")
     pairs = {}
-    for i, day in enumerate(F.DAYS):
+    for i, day in enumerate(days):
         for edge in day:
             pairs.setdefault(tuple(sorted(edge)), []).append(i)
-    for (a, b), days in pairs.items():
+    for (a, b), edge_days in pairs.items():
         p, q = np.array(xy[a]), np.array(xy[b])
         normal = np.array([-(q - p)[1], (q - p)[0]]) / np.linalg.norm(q - p)
-        for k, i in enumerate(days):
-            shift = normal * 7 * (k - (len(days) - 1) / 2)
-            ax.plot(*zip(p + shift, q + shift), color=F.DAY_STYLES[i], lw=3, zorder=1)
+        for k, i in enumerate(edge_days):
+            shift = normal * 7 * (k - (len(edge_days) - 1) / 2)
+            ax.plot(*zip(p + shift, q + shift), color=styles[i], lw=3, zorder=1)
     for p in F.PEOPLE:
         F.node(ax, xy[p], p, r=22, fontsize=16)
-    save(fig, "aggregate")
+    save(fig, "random-aggregate" if random else "aggregate")
 
 
 def null_vs_observed():
@@ -284,7 +290,22 @@ def context():
     panel.legend(frameon=False, fontsize=11, ncol=2, loc="lower left", bbox_to_anchor=(0, 1.02))
     save(fig, "context")
 
+def shared_motif_node():
+    """A schematic shared work-cell encounter between two home-anchored motifs."""
+    fig = new(380, 330)
+    ax = full(fig, 380, 330)
+    home_a, home_b, other, work = (53, 205), (327, 205), (327, 105), (190, 155)
+    for start, end, color in ((home_a, work, "#154d91"), (home_b, work, R.FRIEND), (work, other, R.FRIEND)):
+        ax.annotate("", end, start, arrowprops={"arrowstyle": "<->", "lw": 2.4, "color": color, "shrinkA": 18, "shrinkB": 18})
+    for point, label in ((home_a, "H₁"), (home_b, "H₂"), (other, "O₂"), (work, "W")):
+        F.node(ax, point, label, face="#c7dffc" if point == work else F.SURFACE, fontsize=13)
+    ax.text(18, 276, "Person 1", color="#154d91", fontweight="bold")
+    ax.text(362, 276, "Person 2", color=R.FRIEND, ha="right", fontweight="bold")
+    ax.text(190, 45, "Shared work cell\nSame half-hour", ha="center", fontweight="bold")
+    save(fig, "shared-motif-node")
+
 
 if __name__ == "__main__":
-    for draw in (dataset_map, stay_rule, aggregate, null_vs_observed, friends, hours, context):
+    for draw in (dataset_map, stay_rule, aggregate, null_vs_observed, friends, hours, context, shared_motif_node):
         draw()
+    aggregate(random=True)

@@ -1,0 +1,102 @@
+{
+  "build_revisions": {
+    "release": "4fdd79b86ace71852f18eca18301351169f01d58",
+    "feature_off": "1d72cb93ab01de2c60d2a08afe5097571b43fe60",
+    "roaring": "1d72cb93ab01de2c60d2a08afe5097571b43fe60"
+  },
+  "seed": 42,
+  "random_replicates": 5,
+  "min_encounter_minutes": 30,
+  "cases": [
+    {
+      "contact_rule": "all_contacts",
+      "p_rnd": 0.01,
+      "days": 74,
+      "edges": 12154201,
+      "persistence_threshold": 0.027027027681469917,
+      "overlap_threshold": 0.04487400874495506,
+      "classes": {
+        "Friends": 1197692,
+        "Bridges": 165941,
+        "Acquaintances": 4540580,
+        "Random": 6249988
+      },
+      "exact_match": true
+    },
+    {
+      "contact_rule": "all_contacts",
+      "p_rnd": 0.001,
+      "days": 74,
+      "edges": 12154201,
+      "persistence_threshold": 0.04054053872823715,
+      "overlap_threshold": 0.07755834609270096,
+      "classes": {
+        "Friends": 705450,
+        "Bridges": 228976,
+        "Acquaintances": 2492724,
+        "Random": 8727051
+      },
+      "exact_match": true
+    },
+    {
+      "contact_rule": "all_contacts",
+      "p_rnd": 0.0001,
+      "days": 74,
+      "edges": 12154201,
+      "persistence_threshold": 0.054054055362939835,
+      "overlap_threshold": 0.10774470120668411,
+      "classes": {
+        "Friends": 454435,
+        "Bridges": 242137,
+        "Acquaintances": 1487968,
+        "Random": 9969661
+      },
+      "exact_match": true
+    },
+    {
+      "contact_rule": "crowd_filtered",
+      "p_rnd": 0.01,
+      "days": 74,
+      "edges": 6832738,
+      "persistence_threshold": 0.013513513840734959,
+      "overlap_threshold": 0.009472260251641273,
+      "classes": {
+        "Friends": 1579703,
+        "Bridges": 10952,
+        "Acquaintances": 4468202,
+        "Random": 773881
+      },
+      "exact_match": true
+    },
+    {
+      "contact_rule": "crowd_filtered",
+      "p_rnd": 0.001,
+      "days": 74,
+      "edges": 6832738,
+      "persistence_threshold": 0.027027027681469917,
+      "overlap_threshold": 0.012106537818908691,
+      "classes": {
+        "Friends": 895912,
+        "Bridges": 2809,
+        "Acquaintances": 4824234,
+        "Random": 1109783
+      },
+      "exact_match": true
+    },
+    {
+      "contact_rule": "crowd_filtered",
+      "p_rnd": 0.0001,
+      "days": 74,
+      "edges": 6832738,
+      "persistence_threshold": 0.027027027681469917,
+      "overlap_threshold": 0.014369106851518154,
+      "classes": {
+        "Friends": 894535,
+        "Bridges": 4186,
+        "Acquaintances": 4527862,
+        "Random": 1406155
+      },
+      "exact_match": true
+    }
+  ]
+}

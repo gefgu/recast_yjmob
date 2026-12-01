@@ -21,6 +21,7 @@ import sys
 import polars as pl
 
 import common as C
+from native_parity import check_reference_tables, validate_report
 
 FORBIDDEN_COLUMNS = {"uid", "lat", "lon", "lng", "latitude", "longitude", "date", "timestamp", "max", "location_id"}
 ALLOWED_COLUMNS = {"dataset_cells.csv": {"lat", "lon"}}  # cell centres, rows with >= 10 users
@@ -87,7 +88,11 @@ def check_partner_tables(folder, total, problems):
 
 
 def main() -> None:
-    problems = []
+    problems = [
+        f"{path.relative_to(C.RESULTS)}: results may contain only aggregate CSV, JSON, and Markdown"
+        for path in C.RESULTS.rglob("*")
+        if path.is_file() and path.suffix not in {".csv", ".json", ".md"}
+    ]
     candidates = ("robustness", "comparison_any_ping", "comparison_any_ping/robustness")
     folders = [C.RESULTS] + [C.RESULTS / name for name in candidates if (C.RESULTS / name).is_dir()]
     for folder in folders:
@@ -106,6 +111,14 @@ def main() -> None:
             total = data["recast"]["users"]
             check_shares(data, folder.name, total, problems)
             check_partner_tables(folder, total, problems)
+    native_report = C.RESULTS / "native_parity.json"
+    if native_report.exists():
+        try:
+            parity = json.loads(native_report.read_text())
+            validate_report(parity)
+            check_reference_tables(parity, C.RESULTS)
+        except (ValueError, TypeError, KeyError, OSError) as exc:
+            problems.append(f"{native_report.name}: {exc}")
     shareable = [*C.RESULTS.rglob("*.md"), *C.RESULTS.rglob("*.json"), *C.RESULTS.rglob("*.csv")]
     shareable += [C.ROOT / name for name in SHAREABLE_DOCS]
     shareable += sorted((C.ROOT / "snippets").glob("*.py"))

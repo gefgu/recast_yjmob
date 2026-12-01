@@ -68,5 +68,4 @@ the pages before relying on them.
 
 ## Repository history
 
-Earlier local commits contain a table with the first, uncorrected coordinates.
-Nothing was pushed.
+Earlier commits in this repository contain a table with the first, uncorrected coordinates. The current results use the corrected mapping.
